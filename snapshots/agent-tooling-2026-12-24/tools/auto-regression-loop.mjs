@@ -31,67 +31,67 @@ export function redactSecrets(text) {
   return out;
 }
 
-const REPAIR_COMMIT_RE = /^(?:revert\b|fix(?:\([^)]*\))?!?:|hotfix\b|bugfix\b|sửa\s+lỗi\b|khắc\s+phục\b)/i;
+const REPAIR_COMMIT_RE = /^(?:revert\b|fix(?:\([^)]*\))?!?:|hotfix\b|bugfix\b)/i;
 
 // Strong dissatisfaction / failure / rejection cues (VN + EN, natural phrasing)
-const DISSATISFACTION_RE = /(?:vẫn\s*(?:lỗi|sai|chưa|xấu|đứng|không|bị)|chưa\s*(?:đúng|ổn|đẹp|thoáng|hợp|khớp|được|tải|ra|chạy)|không\s*(?:ưng|đẹp|hoạt\s*động|tải|ra\s*file|chạy|đúng\s*cách|khớp)|đứng\s*im|hơi\s*rối|xấu\s*quá|quá\s*xấu|sai\s*rồi|hỏng\s*rồi|bị\s*lỗi\s*lại|khác\s*(?:với\s*)?quy\s*định|kiểu\s*khác|still\s+broken|still\s+wrong|still\s+ugly|still\s+failing|still\s+feels?\s+off|feels?\s+(?:a\s+bit\s+)?(?:cramped|off|wrong|cluttered)|not\s+quite|another\s+direction|fix\s+again|try\s+again|looks?\s+bad|ugly|don'?t\s+like|not\s+right|throws?\b|cannot\s+read\s+properties)/i;
+const DISSATISFACTION_RE = /(?:still\s+broken|still\s+wrong|still\s+ugly|still\s+failing|still\s+feels?\s+off|feels?\s+(?:a\s+bit\s+)?(?:cramped|off|wrong|cluttered)|not\s+quite|another\s+direction|fix\s+again|try\s+again|looks?\s+bad|ugly|don'?t\s+like|not\s+right|throws?\b|cannot\s+read\s+properties)/i;
 
 // Neutral edit cues (only count toward a loop if backed by dissatisfaction OR repeated same target)
-const NEUTRAL_EDIT_RE = /(?:sửa\s*lại|chỉnh\s*lại|chỉnh\s*thêm|sắp\s*xếp\s*lại|làm\s*lại|viết\s*lại|đổi\s*lại|tính\s*lại|tweak|adjust|redo\b|revert\b|rework\b)/i;
+const NEUTRAL_EDIT_RE = /(?:tweak|adjust|redo\b|revert\b|rework\b|revise\b|reorder\b)/i;
 
 const TOPIC_BUCKETS = [
-  { id: 'ui_visual', re: /(?:trang\s*web|trang\s*chủ|giao\s*diện|bố\s*cục|khoảng\s*trắng|tổng\s*thể|hợp\s*gu|ui\b|ux\b|màu\s*sắc|màu\b|font|chữ|xấu|đẹp|thẩm\s*mỹ|phong\s*cách|style|design|theme|header|hero|button|banner|css|tailwind|visual|aesthetic|palette|cramped|hierarchy|brand)/i },
-  { id: 'layout_responsive', re: /(?:layout|responsive|mobile|màn\s*hình\s*hẹp|tràn|clipped|che\s*khuất|scroll|overflow|căn\s*lề|lệch\s*cột|grid|flex)/i },
-  { id: 'auth_access', re: /(?:đăng\s*nhập|login|auth|token|oauth|cookie|session|401|403|permission|quyền|credential|api\s*key|captcha|mfa|hết\s*gói|quota)/i },
+  { id: 'ui_visual', re: /(?:webpage|homepage|interface|layout|whitespace|ui\b|ux\b|color|font|typography|style|design|theme|header|hero|button|banner|css|tailwind|visual|aesthetic|palette|cramped|hierarchy|brand)/i },
+  { id: 'layout_responsive', re: /(?:layout|responsive|mobile|narrow|overflow|clipped|scroll|alignment|grid|flex)/i },
+  { id: 'auth_access', re: /(?:login|auth|token|oauth|cookie|session|401|403|permission|credential|api\s*key|captcha|mfa|quota)/i },
   { id: 'api_contract', re: /(?:api\b|contract|schema|endpoint|payload|json|500|502|504|404|timeout|request|response|cors|fetch|status\s*code)/i },
-  { id: 'data_persist', re: /(?:lưu|save|persist|reload|mở\s*lại|mất\s*dữ\s*liệu|database|db\b|sqlite|cache|state|sync|đồng\s*bộ|trùng\s*bản\s*ghi|duplicate)/i },
-  { id: 'export_media', re: /(?:video|audio|media|mp4|phát|seek|export|xuất\s*(?:file|pdf)|tải\s*xuống|pdf|docx|slide|pptx|ảnh|image|render|glyph)/i },
-  { id: 'biz_rule', re: /(?:quy\s*định|kế\s*toán|chiết\s*khấu|thuế|vat\b|công\s*thức|nghiệp\s*vụ|chính\s*sách|tính\s*lại|business\s+rule)/i },
+  { id: 'data_persist', re: /(?:save|persist|reload|reopen|database|db\b|sqlite|cache|state|sync|duplicate)/i },
+  { id: 'export_media', re: /(?:video|audio|media|mp4|play|seek|export|download|pdf|docx|slide|pptx|image|render|glyph)/i },
+  { id: 'biz_rule', re: /(?:accounting|discount|tax|vat\b|formula|policy|business\s+rule|recalculate)/i },
   { id: 'build_test', re: /(?:test|unit\s*test|build|compile|crash|exception|traceback|syntax|typeerror|referenceerror|throws|checkout|npm\s+run|pytest|jest|lint)/i },
-  { id: 'workflow_config', re: /(?:config|cấu\s*hình|env|mcp|hook|plugin|skill|rule|handoff|worktree|branch|git\s+push|path|đường\s*dẫn)/i },
+  { id: 'workflow_config', re: /(?:config|env|mcp|hook|plugin|skill|rule|handoff|worktree|branch|git\s+push|path)/i },
 ];
 
-const TECHNICAL_DEFECT_RE = /(?:crash|exception|traceback|error\b|lỗi|fail|failed|timeout|404|500|502|504|401|403|null|undefined|nan\b|typeerror|referenceerror|syntaxerror|throws?\b|cannot\s+read\s+properties|đứng\s*im|không\s*tải|không\s*hoạt\s*động|không\s*ra\s*file|không\s*chạy|revert|hotfix|bugfix|mất\s*dữ\s*liệu|không\s*lưu|không\s*phát|bị\s*che|clipped|overflow|duplicate|trùng\s*bản\s*ghi|broken|regression|mismatch|lệch|sai\s*đường\s*dẫn|contract|schema)/i;
+const TECHNICAL_DEFECT_RE = /(?:crash|exception|traceback|error\b|fail|failed|timeout|404|500|502|504|401|403|null|undefined|nan\b|typeerror|referenceerror|syntaxerror|throws?\b|cannot\s+read\s+properties|freeze|revert|hotfix|bugfix|data\s+loss|clipped|overflow|duplicate|broken|regression|mismatch|contract|schema)/i;
 
 const HUMAN_GAP_RULES = [
   {
     gapType: 'subjective_aesthetic_design',
-    re: /(?:xấu|chưa\s*đẹp|không\s*đẹp|không\s*ưng|thẩm\s*mỹ|màu\s*sắc|phong\s*cách|bố\s*cục|hơi\s*rối|chưa\s*thoáng|khoảng\s*trắng|hợp\s*gu|tổng\s*thể|kiểu\s*khác|nhìn\s*kỳ|nhìn\s*chán|nhàm\s*chán|looks?\s+bad|ugly|don'?t\s+like\s+(?:the\s+)?(?:look|design|style|ui|color)|cramped|visual\s+hierarchy|palette|feels?\s+off|aesthetic|brand|another\s+direction|vibe|feel)/i,
+    re: /(?:looks?\s+bad|ugly|don'?t\s+like\s+(?:the\s+)?(?:look|design|style|ui|color)|cramped|visual\s+hierarchy|palette|feels?\s+off|aesthetic|brand|another\s+direction|vibe|feel)/i,
     askUser: [
-      'Gửi 1–2 ảnh chụp màn hình hoặc URL trang mẫu mà bạn thấy đẹp / muốn hướng theo.',
-      'Chốt nhanh 3 lựa chọn: bảng màu (sáng/tối, màu nhấn), mật độ thông tin (tối giản/chi tiết), và font/phong cách.',
-      'Hoặc yêu cầu agent xuất 2–3 phương án mockup ngắn để bạn chọn 1 hướng trước khi code tiếp.',
+      'Share 1-2 screenshots or reference URLs matching the visual direction you want.',
+      'Confirm 3 quick choices: color palette (light/dark, accent), density (minimal/detailed), and font/style.',
+      'Or ask the agent for 2-3 short mockup options to pick from before continuing implementation.',
     ],
   },
   {
     gapType: 'missing_external_access_or_credential',
-    re: /(?:đăng\s*nhập|login|credential|token|api\s*key|oauth|captcha|mfa|2fa|quyền\s*truy\s*cập|permission\s+denied|401|403|hết\s*gói|quota|subscription|thanh\s*toán|payment)/i,
+    re: /(?:login|credential|token|api\s*key|oauth|captcha|mfa|2fa|permission\s+denied|401|403|quota|subscription|payment)/i,
     askUser: [
-      'Xác nhận/đăng nhập trực tiếp trên provider hoặc client đích (agent không tự vượt CAPTCHA, MFA hay sao chép credential).',
-      'Nếu tài khoản/gói đang tạm dừng, cho biết client hoặc tài khoản thay thế để bàn giao.',
+      'Authenticate directly on the target provider or client (the agent never bypasses CAPTCHAs, MFA, or copies credentials).',
+      'If an account/subscription is paused, specify an alternate client or account for handoff.',
     ],
   },
   {
     gapType: 'missing_domain_data_or_repro',
-    re: /(?:không\s*tái\s*hiện|chưa\s*tái\s*hiện|thiếu\s*dữ\s*liệu|không\s*có\s*log|môi\s*trường\s*thật|trên\s*máy\s*tôi|dữ\s*liệu\s*thật|can'?t\s+reproduce|no\s+log|sample\s+data|real\s+env|production\s+only)/i,
+    re: /(?:can'?t\s+reproduce|no\s+log|sample\s+data|real\s+env|production\s+only)/i,
     askUser: [
-      'Cung cấp 1 mẫu dữ liệu đầu vào đã khử thông tin nhạy cảm hoặc log/screenshot lúc lỗi xảy ra.',
-      'Nêu rõ môi trường gặp lỗi (Windows/WSL/browser, phiên bản runtime) và các bước thao tác tối thiểu.',
+      'Provide a sanitized input sample or a log/screenshot captured when the failure occurred.',
+      'Specify the exact environment (Windows/WSL/browser, runtime version) and minimal reproduction steps.',
     ],
   },
   {
     gapType: 'ambiguous_requirements_or_tradeoff',
-    re: /(?:ý\s*tôi\s*là|không\s*phải\s*ý\s*này|mơ\s*hồ|khác\s*yêu\s*cầu|khác\s*(?:với\s*)?quy\s*định|chưa\s*khớp\s*(?:với\s*cách)?|không\s*đúng\s*cách|quy\s*định\s*bên\s*mình|kế\s*toán|chiết\s*khấu|thuế|vat\b|công\s*thức|chưa\s*đúng\s*ý|đổi\s*ý|ưu\s*tiên|trade-?off|ambiguous|unclear|not\s+what\s+i\s+meant|expected\s+different)/i,
+    re: /(?:trade-?off|ambiguous|unclear|not\s+what\s+i\s+meant|expected\s+different|accounting|discount|tax|vat\b|formula)/i,
     askUser: [
-      'Chốt lại DoD 4 dòng (Mục tiêu / Phạm vi / Xong khi / Ngoài phạm vi).',
-      'Cho 1–2 ví dụ đầu vào → đầu ra mong đợi (golden sample) hoặc công thức/quy định chuẩn để agent viết ca kiểm.',
+      'Restate the 4-line DoD (Goal / Scope / Done when / Out of scope).',
+      'Share 1-2 golden input -> expected output examples or the exact rule/formula for tests.',
     ],
   },
 ];
 
 const STOP_WORDS = new Set([
-  'sửa', 'lại', 'chỉnh', 'đổi', 'làm', 'trang', 'cho', 'của', 'và', 'thành', 'giúp', 'mình', 'tôi',
-  'bạn', 'ơi', 'ở', 'về', 'này', 'đi', 'nhé', 'hãy', 'the', 'and', 'for', 'this', 'that', 'with',
+  'fix', 'edit', 'update', 'change', 'make', 'page', 'help', 'please',
+  'the', 'and', 'for', 'this', 'that', 'with',
 ]);
 
 function contentTokens(text) {
@@ -153,14 +153,14 @@ function extractCommitScope(subject) {
 }
 
 function mapToCatalogId(bucket, text) {
-  if (bucket === 'auth' || /\b(?:401|403|permission|unauthorized|quyền)\b/i.test(text)) return 'permissions';
-  if (bucket === 'persist' || /(?:mất dữ liệu|mở lại|persist|reload)/i.test(text)) return 'persist';
+  if (bucket === 'auth' || /\b(?:401|403|permission|unauthorized)\b/i.test(text)) return 'permissions';
+  if (bucket === 'persist' || /(?:persist|reload|reopen|data\s+loss)/i.test(text)) return 'persist';
   if (bucket === 'contract' || /(?:contract|schema|payload|api)/i.test(text)) return 'contract';
-  if (bucket === 'layout' || /(?:layout|clipped|màn hình hẹp|responsive)/i.test(text)) return 'layout';
+  if (bucket === 'layout' || /(?:layout|clipped|responsive|narrow)/i.test(text)) return 'layout';
   if (bucket === 'export_media' || /(?:video|seek|media|pdf|export)/i.test(text)) return /video|seek|media/i.test(text) ? 'media' : 'export';
-  if (bucket === 'retry' || /(?:retry|duplicate|trùng bản ghi)/i.test(text)) return 'retry';
-  if (bucket === 'config_path' || /(?:config|cấu hình|path|đường dẫn)/i.test(text)) return /path|đường dẫn/i.test(text) ? 'path' : 'config';
-  if (/(?:timeout|500|504|error|fail|đứng im|không tải)/i.test(text)) return 'failure';
+  if (bucket === 'retry' || /(?:retry|duplicate)/i.test(text)) return 'retry';
+  if (bucket === 'config_path' || /(?:config|path)/i.test(text)) return /path/i.test(text) ? 'path' : 'config';
+  if (/(?:timeout|500|504|error|fail)/i.test(text)) return 'failure';
   return CATALOG_IDS.has('regression') ? 'regression' : 'failure';
 }
 
@@ -172,12 +172,12 @@ function buildTestStub(caseId, catalogId, scopeKey) {
     ``,
     `// Draft regression case (${safeId} -> catalog: ${catalogId}, scope: ${scopeKey})`,
     `test('regression: ${safeId} fails before fix and passes after', () => {`,
-    `  // TODO: thay bằng thao tác tái hiện tối thiểu với dữ liệu giả đã khử nhạy cảm`,
-    `  assert.fail('Chưa điền ca tái hiện cho ${safeId}');`,
+    `  // TODO: replace with minimal reproduction using sanitized mock data`,
+    `  assert.fail('Reproduction case not yet implemented for ${safeId}');`,
     `});`,
     ``,
     `test('control: ${safeId} keeps neighbor behavior intact', () => {`,
-    `  // TODO: kiểm ca đối chứng gần giống vẫn PASS`,
+    `  // TODO: verify nearby control case remains PASS`,
     `  assert.ok(true);`,
     `});`,
   ].join('\n');
@@ -449,7 +449,7 @@ export function classifyRecurringSignal(signal) {
   const humanGaps = [];
   for (const rule of HUMAN_GAP_RULES) {
     if (signal.source === 'git' && rule.gapType === 'missing_external_access_or_credential') {
-      if (!/(?:captcha|mfa|2fa|hết\s*gói|subscription|thanh\s*toán|payment)/i.test(sampleText)) continue;
+      if (!/(?:captcha|mfa|2fa|subscription|payment)/i.test(sampleText)) continue;
     }
     if (rule.re.test(sampleText)) {
       humanGaps.push({ gapType: rule.gapType, askUser: rule.askUser });
@@ -505,8 +505,8 @@ export function classifyRecurringSignal(signal) {
       suggestedCaseId,
       catalogId,
       catalogLabel: CATALOG_LABELS.get(catalogId) || catalogId,
-      reproductionHint: `Tái hiện tình huống lỗi lặp (${signal.count} lần) ở phạm vi '${signal.scopeKey}' (${signal.failureBucket}) bằng dữ liệu giả đã khử nhạy cảm.`,
-      controlCaseHint: `Thêm ca đối chứng liền kề trong '${signal.scopeKey}' đảm bảo vẫn PASS sau khi sửa.`,
+      reproductionHint: `Reproduce the repeated failure (${signal.count} occurrences) in scope '${signal.scopeKey}' (${signal.failureBucket}) using sanitized mock data.`,
+      controlCaseHint: `Add a nearby control case in '${signal.scopeKey}' that must remain PASS after the fix.`,
       checkMjsPayload: {
         cases: [
           {
@@ -514,8 +514,8 @@ export function classifyRecurringSignal(signal) {
             target: 2,
             facts: {},
             evidence: {
-              change: `<diff sửa ${signal.scopeKey}>`,
-              test: { pass: false, ref: `<lệnh chạy test cho ${suggestedCaseId}>` },
+              change: `<diff fixing ${signal.scopeKey}>`,
+              test: { pass: false, ref: `<test command for ${suggestedCaseId}>` },
             },
           },
         ],
@@ -530,8 +530,8 @@ export function classifyRecurringSignal(signal) {
       allGapTypes: humanGaps.map((g) => g.gapType),
       questionsForUser: [...new Set(humanGaps.flatMap((g) => g.askUser))],
       rationale: classification === 'human_collaboration_needed'
-        ? 'Vấn đề lặp lại nằm ngoài khả năng tự kiểm chứng tất định của agent hoặc thiếu dữ kiện từ người dùng; không nên tiếp tục thử-sai mù hay tạo unit test giả.'
-        : 'Vừa có lỗi kỹ thuật lặp lại cần ca hồi quy, vừa thiếu dữ kiện/quyết định từ người dùng để xử lý dứt điểm.',
+        ? 'Recurring issue lies outside deterministic agent verification or lacks user inputs; stop blind retries and avoid writing fake unit tests.'
+        : 'Both a deterministic technical defect (needs regression test) and missing user inputs/decisions exist.',
     };
   }
 
@@ -630,39 +630,39 @@ export function analyzeRegressionLoop(options = {}) {
 
 export function formatProposalMarkdown(report) {
   const lines = [
-    '# Đề xuất đóng vòng lặp lỗi thật & cộng tác người dùng',
+    '# Regression Loop Closure & Human Collaboration Proposals',
     '',
     `- **Repo:** \`${report.repoPath}\``,
-    `- **Thời gian tạo:** \`${report.generatedAt}\``,
-    `- **Ngưỡng:** git lặp >= ${report.thresholds.gitRepeat} commit (${report.thresholds.days} ngày), hunk >= ${report.thresholds.minHunkRepeat} · chat chỉnh sửa > ${report.thresholds.userRevisionsExclusive} lần`,
-    `- **Tổng hợp:** ${report.summary.totalProposals} đề xuất (${report.summary.agentRegressions} \`agent_regression\`, ${report.summary.humanCollaborationNeeded} \`human_collaboration_needed\`, ${report.summary.mixed} \`mixed\`)`,
+    `- **Generated at:** \`${report.generatedAt}\``,
+    `- **Thresholds:** repeated git >= ${report.thresholds.gitRepeat} commits (${report.thresholds.days} days), hunk >= ${report.thresholds.minHunkRepeat} · chat revisions > ${report.thresholds.userRevisionsExclusive}`,
+    `- **Summary:** ${report.summary.totalProposals} proposals (${report.summary.agentRegressions} \`agent_regression\`, ${report.summary.humanCollaborationNeeded} \`human_collaboration_needed\`, ${report.summary.mixed} \`mixed\`)`,
     '',
   ];
 
   if (report.proposals.length === 0) {
-    lines.push('Không phát hiện lỗi lặp lại hoặc chuỗi chỉnh sửa vượt ngưỡng.');
+    lines.push('No repeated failures or revision loops crossed thresholds.');
     return lines.join('\n') + '\n';
   }
 
   for (let i = 0; i < report.proposals.length; i++) {
     const p = report.proposals[i];
-    lines.push(`## ${i + 1}. [${p.classification}] \`${p.scopeKey}\` / \`${p.failureBucket}\` (${p.count} lần — ${p.source}${p.matchType ? `:${p.matchType}` : ''})`);
+    lines.push(`## ${i + 1}. [${p.classification}] \`${p.scopeKey}\` / \`${p.failureBucket}\` (${p.count}x — ${p.source}${p.matchType ? `:${p.matchType}` : ''})`);
     lines.push('');
-    lines.push('**Bằng chứng (đã khử secret):**');
+    lines.push('**Evidence (redacted):**');
     for (const ref of p.evidenceRefs.slice(0, 6)) {
       lines.push(`- ${ref}`);
     }
     if (p.humanCollaboration) {
       lines.push('');
-      lines.push(`**Cần cộng tác từ người dùng (\`${p.humanCollaboration.primaryGapType}\`):**`);
-      lines.push(`- Lý do: ${p.humanCollaboration.rationale}`);
+      lines.push(`**Human collaboration needed (\`${p.humanCollaboration.primaryGapType}\`):**`);
+      lines.push(`- Rationale: ${p.humanCollaboration.rationale}`);
       for (const q of p.humanCollaboration.questionsForUser) {
         lines.push(`- [ ] ${q}`);
       }
     }
     if (p.regressionDraft) {
       lines.push('');
-      lines.push(`**Bản nháp ca hồi quy (\`${p.regressionDraft.suggestedCaseId}\` → catalog \`${p.regressionDraft.catalogId}\`):**`);
+      lines.push(`**Regression test draft (\`${p.regressionDraft.suggestedCaseId}\` -> catalog \`${p.regressionDraft.catalogId}\`):**`);
       lines.push(`- ${p.regressionDraft.reproductionHint}`);
       lines.push(`- ${p.regressionDraft.controlCaseHint}`);
       lines.push('');

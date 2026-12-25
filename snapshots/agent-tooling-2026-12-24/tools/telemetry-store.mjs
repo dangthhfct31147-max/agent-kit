@@ -55,16 +55,16 @@ export function resolveDefaultCodexHome(explicitHome = null, { env = process.env
 
 function inferTaskTypeFromText(text) {
   const s = String(text || '');
-  if (/(?:ui|ux|css|html|frontend|landing|dashboard|design|màu|giao\s*diện|bố\s*cục|hero|palette)/i.test(s)) return 'ui-frontend';
-  if (/(?:plan|architect|contract|schema|thiết\s*kế\s*kiến\s*trúc|kế\s*hoạch)/i.test(s)) return 'plan-architecture';
-  if (/(?:review|audit|phản\s*biện|nghiệm\s*thu|kiểm\s*tra\s*chéo)/i.test(s)) return 'review-audit';
-  if (/(?:bug|fix|debug|regression|lỗi|crash|fail|revert|đứng\s*im|throws)/i.test(s)) return 'debug-regression';
+  if (/(?:ui|ux|css|html|frontend|landing|dashboard|design|color|interface|layout|hero|palette)/i.test(s)) return 'ui-frontend';
+  if (/(?:plan|architect|contract|schema|architecture|roadmap)/i.test(s)) return 'plan-architecture';
+  if (/(?:review|audit|critique|acceptance|cross-?check)/i.test(s)) return 'review-audit';
+  if (/(?:bug|fix|debug|regression|error|crash|fail|revert|freeze|throws)/i.test(s)) return 'debug-regression';
   if (/(?:api|backend|server|db|python|endpoint|module|logic)/i.test(s)) return 'backend-logic';
   return 'general';
 }
 
 function isRevisionSignal(text) {
-  return /(?:sửa\s*lại|chỉnh\s*lại|làm\s*lại|vẫn\s*lỗi|vẫn\s*sai|vẫn\s*chưa|vẫn\s*xấu|chưa\s*đúng|chưa\s*ổn|chưa\s*khớp|đứng\s*im|không\s*hoạt\s*động|still\s+broken|still\s+wrong|fix\s+again|try\s+again)/i.test(String(text || ''));
+  return /(?:still\s+broken|still\s+wrong|still\s+failing|still\s+ugly|not\s+right|not\s+working|fix\s+again|try\s+again|redo\s+this)/i.test(String(text || ''));
 }
 
 export function loadCodexSessionsForRepo({

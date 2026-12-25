@@ -1,11 +1,11 @@
-# Quy trình theo công việc (Mục lục On-Demand)
+# Task Workflows (On-Demand Index)
 
-Toàn bộ chi tiết quy trình đã được tách gọn theo đúng nhóm nhiệm vụ trong `rules/` để agent chỉ nạp đúng phần cần dùng:
+Detailed workflow rules are split by task domain under `rules/` so agents load only the relevant file:
 
-- **Điều phối lai 3 client, Phân công subagent, Bàn giao khi chuyển chat & Giới hạn chạy:** [rules/hybrid-3client-and-handoff.md](rules/hybrid-3client-and-handoff.md)
-- **Chọn skill và soát diff khi sửa code, Python môi trường ảo, CodeGraph & Tài liệu định hướng:** [rules/coding-and-python.md](rules/coding-and-python.md)
-- **Nghiệm thu theo bằng chứng, Báo cáo phân tích, ProjectOS, Humanizer, Diagram Design & Slide Canva:** [rules/evidence-and-reports.md](rules/evidence-and-reports.md)
-- **Thao tác nền Windows (Cua Driver / DevTools MCP) & Ứng dụng desktop Windows:** [rules/windows-and-desktop.md](rules/windows-and-desktop.md)
-- **Rút kinh nghiệm kiểm môi trường agent, Chọn skill & kiểm chứng (Context7) & Lõi chung các client:** [rules/agent-environment.md](rules/agent-environment.md)
+- **3-client hybrid routing, subagent delegation, chat handoff, and run limits:** [rules/hybrid-3client-and-handoff.md](rules/hybrid-3client-and-handoff.md)
+- **Skill selection and diff review for coding, Python venvs, CodeGraph, and project docs:** [rules/coding-and-python.md](rules/coding-and-python.md)
+- **Evidence-based verification, analytical reports, ProjectOS, Humanizer, Diagram Design, and Canva slides:** [rules/evidence-and-reports.md](rules/evidence-and-reports.md)
+- **Windows background automation (Cua Driver / DevTools MCP) and desktop app performance:** [rules/windows-and-desktop.md](rules/windows-and-desktop.md)
+- **Agent environment audits, skill verification (Context7), and 3-client core sync:** [rules/agent-environment.md](rules/agent-environment.md)
 
-Xem bảng quy tắc bất biến tại [AGENTS.md](AGENTS.md) và danh mục skill tại [shared-skills.md](shared-skills.md).
+See core invariants in [AGENTS.md](AGENTS.md) and the skill catalog in [shared-skills.md](shared-skills.md).

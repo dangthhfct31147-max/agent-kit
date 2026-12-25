@@ -535,10 +535,10 @@ function detectWorktreeCount(repoPath) {
 
 function inferTaskTypeFromText(text) {
   const s = String(text || '');
-  if (/(?:ui|ux|css|html|frontend|landing|dashboard|design|màu|giao\s*diện)/i.test(s)) return 'ui-frontend';
-  if (/(?:plan|architect|contract|schema|thiết\s*kế\s*kiến\s*trúc|kế\s*hoạch)/i.test(s)) return 'plan-architecture';
-  if (/(?:review|audit|phản\s*biện|nghiệm\s*thu|kiểm\s*tra\s*chéo)/i.test(s)) return 'review-audit';
-  if (/(?:bug|fix|debug|regression|lỗi|crash|fail|revert)/i.test(s)) return 'debug-regression';
+  if (/(?:ui|ux|css|html|frontend|landing|dashboard|design|color|interface)/i.test(s)) return 'ui-frontend';
+  if (/(?:plan|architect|contract|schema|architecture|roadmap)/i.test(s)) return 'plan-architecture';
+  if (/(?:review|audit|critique|acceptance|cross-?check)/i.test(s)) return 'review-audit';
+  if (/(?:bug|fix|debug|regression|error|crash|fail|revert)/i.test(s)) return 'debug-regression';
   if (/(?:api|backend|server|db|python|endpoint|module|logic)/i.test(s)) return 'backend-logic';
   return 'general';
 }
@@ -574,7 +574,7 @@ function readTelemetryRecords({ repoPath = null, telemetryChat = null, telemetry
       const client = normalizeClientName(m.client || 'codex');
       if (!client) continue;
       const text = String(m.text || '');
-      const isRevision = /(?:sửa\s*lại|chỉnh\s*lại|làm\s*lại|vẫn\s*lỗi|vẫn\s*sai|still\s+broken|fix\s+again)/i.test(text);
+      const isRevision = /(?:still\s+broken|still\s+wrong|fix\s+again|try\s+again|redo\s+this)/i.test(text);
       records.push({
         client,
         taskType: m.taskType || inferTaskTypeFromText(text),
@@ -763,21 +763,21 @@ export function inspectRepoForRouting(repoPath, options = {}) {
 
   const warnings = [];
   if (graph.moduleFolderCount >= 4 && avgFilesPerModule <= 2.5) {
-    warnings.push(`OVER_FRAGMENTED: ~${avgFilesPerModule} code files/folder (khuyến nghị gom 4–8 file/module để giảm phụ thuộc chéo và mù RAG cục bộ)`);
+    warnings.push(`OVER_FRAGMENTED: ~${avgFilesPerModule} code files/folder (recommend grouping 4-8 files/module to reduce cross-edges and local RAG blind spots)`);
   }
   if (!hasContracts) {
-    warnings.push('NO_CONTRACTS_DETECTED: chưa phát hiện folder/file contracts, schema hoặc types rõ ràng');
+    warnings.push('NO_CONTRACTS_DETECTED: no clear contracts, schema, or types folder/file found');
   }
   if (graph.cycles.length > 0) {
     warnings.push(`CIRCULAR_MODULE_DEPS: ${graph.cycles.map((c) => c.join(' <-> ')).join('; ')}`);
   }
   if (options.runContractTests && contractTest.status === 'NO_CONTRACT_TESTS') {
-    warnings.push('NO_CONTRACT_TESTS: chưa tìm thấy file contract test để khóa contracts/ tự động');
+    warnings.push('NO_CONTRACT_TESTS: no contract test file found to lock contracts/ automatically');
   } else if (options.runContractTests && contractTest.status === 'FAIL') {
     warnings.push(`CONTRACT_TEST_FAILED: ${contractTest.command}`);
   }
   if (gitChurn.contractDirtyUncommitted) {
-    warnings.push('CONTRACT_DIRTY_UNCOMMITTED: file contracts/ đang có thay đổi chưa commit');
+    warnings.push('CONTRACT_DIRTY_UNCOMMITTED: contracts/ file has uncommitted changes');
   }
 
   const worktreeCount = detectWorktreeCount(abs);
@@ -853,13 +853,13 @@ export function decideHybridRoute(input = {}) {
   };
 
   if (cohesiveModules <= 6) {
-    reasons.push(`cohesiveModules=${cohesiveModules} <= 6 (nhỏ/vừa: hybrid-seq rẻ và ít lỗi hơn song song)`);
+    reasons.push(`cohesiveModules=${cohesiveModules} <= 6 (small/medium: hybrid-seq is cheaper and less error-prone than parallel)`);
   }
   if (churn >= 15) {
-    reasons.push(`churn=${churn}% >= 15% (spec còn biến động: chạy song song dễ phải hủy và làm lại)`);
+    reasons.push(`churn=${churn}% >= 15% (spec still changing: parallel runs risk rework and discards)`);
   }
   if (dagWidth <= 1) {
-    reasons.push(`dagWidth=${dagWidth} <= 1 (phụ thuộc nối tiếp: không có lợi thế tốc độ khi chạy song song)`);
+    reasons.push(`dagWidth=${dagWidth} <= 1 (sequential dependency chain: no speedup from parallel execution)`);
   }
 
   let mode = 'hybrid-seq';
@@ -868,41 +868,41 @@ export function decideHybridRoute(input = {}) {
   if (reasons.length === 0) {
     if (!contractLocked) {
       blockedReason = 'CONTRACT_NOT_LOCKED';
-      reasons.push('Chưa khóa contracts/ + contract tests trước khi code -> chặn chạy song song');
+      reasons.push('contracts/ + contract tests are not locked before coding -> blocking parallel execution');
       mode = 'hybrid-seq';
     } else if (crossClientQuota) {
       if (effectiveAvailable.length < 2) {
         blockedReason = 'INSUFFICIENT_AVAILABLE_CLIENTS';
         mode = effectiveAvailable.length === 1 ? 'single-client-subagent' : 'hybrid-seq';
-        reasons.push(`Chỉ còn ${effectiveAvailable.length} client khả dụng (${effectiveAvailable.join(', ') || 'none'}) -> hạ cấp về ${mode}`);
+        reasons.push(`Only ${effectiveAvailable.length} client(s) available (${effectiveAvailable.join(', ') || 'none'}) -> downgrading to ${mode}`);
       } else {
         const requiredWorktrees = effectiveAvailable.length;
         if (!worktreesReady) {
-          missingLocks.push(`worktreesReady (cần ${requiredWorktrees} git worktree + branch riêng)`);
+          missingLocks.push(`worktreesReady (requires ${requiredWorktrees} isolated git worktrees + branches)`);
         }
         if (!nonOverlappingSlices) {
-          missingLocks.push('nonOverlappingSlices (phải tách lát dọc không chồng file)');
+          missingLocks.push('nonOverlappingSlices (requires disjoint vertical file ownership)');
         }
         if (!integratorValid) {
           if (integratorUnavailable) {
             missingLocks.push(`integrator '${normalizedIntegrator}' is unavailable; choose from [${effectiveAvailable.join(', ')}]${suggestedIntegrator ? ` (suggested: ${suggestedIntegrator})` : ''}`);
           } else {
-            missingLocks.push(`integrator (phải chỉ định đúng 1 trong ${effectiveAvailable.join('|')})`);
+            missingLocks.push(`integrator (must assign exactly 1 from ${effectiveAvailable.join('|')})`);
           }
         }
 
         if (missingLocks.length === 0) {
           mode = effectiveAvailable.length >= 3 ? '3-client-parallel-worktree' : 'multi-client-parallel-worktree';
-          reasons.push(`cohesiveModules=${cohesiveModules} > 6, churn=${churn}% < 15%, dagWidth=${dagWidth} >= 2 và đủ 4 khóa cứng (${effectiveAvailable.length} client khả dụng)`);
+          reasons.push(`cohesiveModules=${cohesiveModules} > 6, churn=${churn}% < 15%, dagWidth=${dagWidth} >= 2 and all 4 hard locks met (${effectiveAvailable.length} clients available)`);
         } else {
           blockedReason = 'MISSING_3CLIENT_PARALLEL_LOCKS';
           mode = 'single-client-subagent';
-          reasons.push(`Thiếu khóa cho chạy song song (${missingLocks.join('; ')}) -> fallback về single-client-subagent (cần xác nhận số nhánh)`);
+          reasons.push(`Missing parallel locks (${missingLocks.join('; ')}) -> falling back to single-client-subagent (branch confirmation required)`);
         }
       }
     } else {
       mode = 'single-client-subagent';
-      reasons.push(`cohesiveModules=${cohesiveModules} > 6, churn=${churn}% < 15%, dagWidth=${dagWidth} >= 2, contract đã khóa -> ưu tiên subagent nội bộ 1 client (cần xác nhận số nhánh)`);
+      reasons.push(`cohesiveModules=${cohesiveModules} > 6, churn=${churn}% < 15%, dagWidth=${dagWidth} >= 2, contracts locked -> preferring single-client subagents (branch confirmation required)`);
     }
   }
 
@@ -914,15 +914,15 @@ export function decideHybridRoute(input = {}) {
     });
   } else if (mode === 'single-client-subagent') {
     recommendedRoleMap = {
-      primary: telemetry.recommendedPrimary || '1 client khả dụng',
+      primary: telemetry.recommendedPrimary || '1 available client',
       verifier: telemetry.recommendedVerifier || 'same-client-fresh-context',
       fallbackOrder,
-      handoff: 'dùng .agent-handoff.md (role + fallback) khi đổi client hoặc chạm quota',
+      handoff: 'use .agent-handoff.md (role + fallback) when switching clients or hitting quota',
     };
   } else {
     recommendedRoleMap = {
-      planAndContracts: telemetry.recommendedPrimary || '1 client khả dụng',
-      implementModules: `${telemetry.recommendedPrimary || '1 agent chính'} (reset context sau mỗi module 4–8 file)`,
+      planAndContracts: telemetry.recommendedPrimary || '1 available client',
+      implementModules: `${telemetry.recommendedPrimary || '1 primary agent'} (reset context after each 4-8 file module)`,
       verifyAndUi: telemetry.recommendedVerifier || 'same-client-fresh-context',
       fallbackOrder,
     };
@@ -939,11 +939,11 @@ export function decideHybridRoute(input = {}) {
   const modelTierPlan = {
     recommendedTier,
     tiers: {
-      scout: 'Flash-Lite / Mini (tìm file, phân loại, tóm tắt, lint)',
-      builder: 'Execution / Sonnet / Codex (code module đã khóa contract)',
-      architect: 'Planning / Neon High / Opus (kiến trúc, khóa contracts/, review phản biện)',
+      scout: 'Flash-Lite / Mini (search, triage, summary, lint)',
+      builder: 'Execution / Sonnet / Codex (locked module implementation)',
+      architect: 'Planning / Neon High / Opus (architecture, contracts/, critical review)',
     },
-    prefixCacheTip: 'Giữ system rules & contracts bất biến ở đầu prompt để tối ưu Prompt Cache hit',
+    prefixCacheTip: 'Keep static system rules and contracts at the prompt head to maximize Prompt Cache hits',
   };
 
   return {

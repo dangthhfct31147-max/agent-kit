@@ -1,10 +1,10 @@
-<!-- Sinh từ nguồn .agent-tooling qua sync-shared-guidance.mjs. -->
+<!-- Generated from .agent-tooling source via sync-shared-guidance.mjs. -->
 
-# Skill dùng chung
+# Shared Skills
 
-Tổng cộng **43 skill** trong pool dùng chung cho Codex, Cursor và Antigravity.
-Khi cần một skill trong danh mục này, đọc gói tại đường dẫn dưới đây. Dùng script và tài liệu kèm theo tính từ thư mục gói.
-Trong WSL, quy đổi ổ Windows sang đường dẫn /mnt nếu cần.
+**43 skills** in the shared pool for Codex, Cursor, and Antigravity.
+When a task requires a skill from this catalog, read its package at the path below and resolve helper scripts/docs relative to that package directory.
+In WSL, convert Windows drive paths to `/mnt` paths as needed.
 
 - [agent-browser](../.agents/skills/agent-browser/SKILL.md)
 - [agent-skill-maintenance](../.codex/skills/agent-skill-maintenance/SKILL.md)

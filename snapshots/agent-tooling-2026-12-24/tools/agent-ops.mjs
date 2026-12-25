@@ -204,7 +204,7 @@ export function collectRepoStatus(repoPath = process.cwd()) {
       return m ? redactSecrets(m[1].trim()) : null;
     };
     const nextSteps = [];
-    const startIdx = lines.findIndex((l) => /^#{1,3}\s*Bước tiếp theo/i.test(l.trim()));
+    const startIdx = lines.findIndex((l) => /^#{1,3}\s*Next Steps/i.test(l.trim()));
     if (startIdx !== -1) {
       for (let i = startIdx + 1; i < lines.length; i++) {
         const t = lines[i].trim();
@@ -216,9 +216,9 @@ export function collectRepoStatus(repoPath = process.cwd()) {
     }
     result.handoff = {
       file: hfPath,
-      clientTime: getField(/Client\s*&\s*thời gian:\*{0,2}\s*(.+)/i),
+      clientTime: getField(/Client\s*&\s*Time:\*{0,2}\s*(.+)/i),
       modeContract: getField(/Mode\s*&\s*Contract:\*{0,2}\s*(.+)/i),
-      availabilityLine: getField(/Client\s+khả\s+dụng\s*&\s*fallback:\*{0,2}\s*(.+)/i),
+      availabilityLine: getField(/Available\s+Clients\s*&\s*Fallback:\*{0,2}\s*(.+)/i),
       nextSteps: nextSteps.slice(0, 6),
     };
   }
@@ -228,17 +228,17 @@ export function collectRepoStatus(repoPath = process.cwd()) {
 
 export function formatStatusBoard(status) {
   const lines = [
-    '=== Trạng thái công việc (agent-ops status) ===',
+    '=== Workspace Status (agent-ops status) ===',
     `Repo: ${status.repoPath}`,
   ];
   if (status.error) {
-    lines.push(`Lỗi: ${status.error}`);
+    lines.push(`Error: ${status.error}`);
     return lines.join('\n');
   }
   lines.push(
     status.git.isGit
       ? `Git: branch=${status.git.branch} · sha=${status.git.shortSha || 'none'} · dirty=${status.git.dirtyCount}`
-      : 'Git: không phải git repo'
+      : 'Git: not a git repository'
   );
 
   let hasTracker = false;
@@ -246,12 +246,12 @@ export function formatStatusBoard(status) {
   if (status.featureList) {
     hasTracker = true;
     if (status.featureList.error) {
-      lines.push(`feature_list.json: Lỗi (${status.featureList.error})`);
+      lines.push(`feature_list.json: Error (${status.featureList.error})`);
     } else {
       const fl = status.featureList;
       lines.push(`feature_list.json: ${renderProgressBar(fl.passed, fl.total)}`);
       if (fl.nextFeatureId) {
-        lines.push(`  [>] Tiếp theo: ${fl.nextFeatureId} — ${fl.nextFeatureTitle || ''}`);
+        lines.push(`  [>] Next: ${fl.nextFeatureId} — ${fl.nextFeatureTitle || ''}`);
       }
       for (const it of fl.items) {
         lines.push(`  ${it.passes ? '[x]' : '[ ]'} ${it.id}: ${it.title}`);
@@ -269,14 +269,14 @@ export function formatStatusBoard(status) {
   if (status.handoff) {
     hasTracker = true;
     const hf = status.handoff;
-    lines.push(`.agent-handoff.md: ${hf.clientTime || 'có file'}`);
+    lines.push(`.agent-handoff.md: ${hf.clientTime || 'present'}`);
     if (hf.modeContract) lines.push(`  Mode: ${hf.modeContract}`);
     if (hf.availabilityLine) lines.push(`  Client: ${hf.availabilityLine}`);
     for (const s of hf.nextSteps) lines.push(`  - ${s}`);
   }
 
   if (!hasTracker) {
-    lines.push('Tiến độ: chưa thấy feature_list.json, task_plan.md hoặc .agent-handoff.md trong thư mục này.');
+    lines.push('Progress: no feature_list.json, task_plan.md, or .agent-handoff.md found in this directory.');
   }
   return lines.join('\n');
 }
@@ -430,18 +430,18 @@ export function resolveDispatch(argv = [], { toolingDir = DEFAULT_TOOLING_DIR, c
 
 function printHelp() {
   console.log([
-    'agent-ops.mjs — Cổng điều phối 1 điểm cho Codex, Cursor và Antigravity',
+    'agent-ops.mjs — Single-entrypoint dispatcher for Codex, Cursor, and Antigravity',
     '',
     'Commands:',
-    '  status [--repo <path>] [--json] [--watch [s]]       Xem bảng tiến độ (feature_list / task_plan / handoff / git)',
-    '  route [flags...]                                    Định tuyến tuần tự/song song + model tier (mặc định --repo .)',
-    '  handoff [file] [flags...]                           Kiểm checkpoint & takeover (mặc định .agent-handoff.md)',
-    '  loop [flags...]                                     Phát hiện lỗi lặp git/hunk/chat & phân loại',
-    '  rollback [--backup <tên>] [--apply]                 Mặc định CHỈ --check; thêm --apply sau khi user xác nhận',
-    '  profile [show|coding|ui|deploy|full] [--apply]      Xem/đổi hồ sơ MCP Cursor (mặc định dry-run)',
-    '  sync-telemetry [--days 30] [--json]                 Đồng bộ metric ẩn danh từ Codex sessions -> state/telemetry.jsonl',
-    '  log-run --client <c> --task-type <t> --passed <b>   Ghi nhanh 1 dòng kết quả telemetry',
-    '  list-backups                                        Liệt kê các bản backup có restore.mjs',
+    '  status [--repo <path>] [--json] [--watch [s]]       Show progress board (feature_list / task_plan / handoff / git)',
+    '  route [flags...]                                    Route sequential/parallel mode + model tiers (default --repo .)',
+    '  handoff [file] [flags...]                           Validate checkpoint & takeover (default .agent-handoff.md)',
+    '  loop [flags...]                                     Detect repeated git/hunk/chat loops & classify',
+    '  rollback [--backup <name>] [--apply]                Defaults to --check; pass --apply after user confirmation',
+    '  profile [show|coding|ui|deploy|full] [--apply]      View/switch Cursor MCP profile (default dry-run)',
+    '  sync-telemetry [--days 30] [--json]                 Sync anonymized Codex session metrics -> state/telemetry.jsonl',
+    '  log-run --client <c> --task-type <t> --passed <b>   Append one telemetry outcome record',
+    '  list-backups                                        List backups containing restore.mjs',
   ].join('\n'));
 }
 
@@ -496,7 +496,7 @@ if (isCli) {
       process.exit(1);
     }
     if (plan.command === 'rollback' && plan.confirmRequired) {
-      console.error(`[agent-ops] rollback dry-check on backup '${plan.backupName}' (chỉ đọc; hỏi user xác nhận trước khi truyền --apply).`);
+      console.error(`[agent-ops] rollback dry-check on backup '${plan.backupName}' (read-only; confirm with the user before passing --apply).`);
     }
     const res = spawnSync(process.execPath, [plan.script, ...plan.args], { stdio: 'inherit' });
     process.exit(res.status ?? 1);

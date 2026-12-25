@@ -1,19 +1,19 @@
-# Project Harness tối thiểu (Anthropic Harness + OpenAI Sensors + Ralph Loop)
+# Minimal Project Harness (Anthropic Harness + OpenAI Sensors + Ralph Loop)
 
-Mẫu khởi tạo gọn nhẹ (0 dependency) cho repo dự án mới hoặc tác vụ nhiều tính năng chạy dài qua nhiều phiên sạch. Không nhồi quy trình này vào `AGENTS.md` toàn cục.
+Lightweight zero-dependency starter kit for new repos or multi-feature work running across fresh sessions. Do not stuff this workflow into global `AGENTS.md`.
 
-## Vai trò từng file
+## File Roles
 
-| File | Mục đích | Chuẩn tham chiếu |
+| File | Purpose | Reference |
 |---|---|---|
-| `AGENTS.md.template` | Hợp đồng repo tối giản (≤ 50 dòng): lệnh build/lint/test/smoke, ranh giới thư mục, quy tắc fail-closed & Evaluator. | ETH Zurich *Evaluating AGENTS.md* (2026) |
-| `feature_list.example.json` | Danh sách tính năng dạng JSON, mặc định `"passes": false` và `"evidence": null`. | Anthropic *Effective Harnesses* (11/2025) |
-| `scripts/init.sh` | Kiểm tra git branch/status, runtime và chạy smoke check đầu phiên trước khi viết code. | Anthropic *Initializer Agent* |
-| `scripts/validate-feature-list.mjs` | Kiểm schema, khóa **fail-closed** (`passes: true` bắt buộc có `evidence`), chống xóa/sửa `verificationCmd` qua `--check-diff`. | Anthropic *Default-FAIL Contracts* (03/2026) |
-| `scripts/post-edit-check.mjs` | Sensor tất định sau khi sửa file (chạy lint/typecheck/test có timeout, trả JSON/stderr gọn kiểu hướng dẫn sửa). | OpenAI Codex *Harness Engineering* (2026) |
-| `scripts/ralph-runner.sh` | Vòng lặp outer loop gọi mỗi tính năng trong tiến trình mới tinh, có khóa nhánh `main`, tamper guard và 3-strike circuit breaker. | Geoffrey Huntley *Ralph Wiggum Loop* (2026) |
+| `AGENTS.md.template` | Minimal repo contract (<= 50 lines): build/lint/test/smoke commands, directory boundaries, fail-closed & Evaluator rules. | ETH Zurich *Evaluating AGENTS.md* (2026) |
+| `feature_list.example.json` | JSON feature checklist defaulting to `"passes": false` and `"evidence": null`. | Anthropic *Effective Harnesses* (Nov 2025) |
+| `scripts/init.sh` | Checks git branch/status, runtime, and runs session-start smoke check before coding. | Anthropic *Initializer Agent* |
+| `scripts/validate-feature-list.mjs` | Validates schema, enforces **fail-closed** (`passes: true` requires `evidence`), guards `verificationCmd` via `--check-diff`. | Anthropic *Default-FAIL Contracts* (Mar 2026) |
+| `scripts/post-edit-check.mjs` | Deterministic post-edit sensor (runs lint/typecheck/tests with timeout, emits compact JSON/stderr). | OpenAI Codex *Harness Engineering* (2026) |
+| `scripts/ralph-runner.sh` | Outer loop launching each feature in a clean process with `main`-branch lock, tamper guard, and 3-strike circuit breaker. | Geoffrey Huntley *Ralph Wiggum Loop* (2026) |
 
-## Cách áp dụng vào một repo mới
+## Applying to a New Repository
 
 ```bash
 TARGET_REPO=/path/to/your-repo
@@ -23,31 +23,31 @@ cp /mnt/c/Users/LEGION/.agent-tooling/templates/project-harness/feature_list.exa
 chmod +x "$TARGET_REPO/scripts/init.sh" "$TARGET_REPO/scripts/ralph-runner.sh"
 ```
 
-Chỉnh lại các lệnh build/lint/test trong `AGENTS.md` và danh sách tính năng thật trong `feature_list.json`.
+Customize the build/lint/test commands in `AGENTS.md` and real feature entries in `feature_list.json`.
 
-## Chạy thử & kiểm tra
+## Running & Checking
 
 ```bash
-# 1. Smoke check đầu phiên
+# 1. Session-start smoke check
 bash scripts/init.sh
 
-# 2. Xem tiến độ feature_list.json (fail-closed)
+# 2. Show feature_list.json progress (fail-closed)
 node scripts/validate-feature-list.mjs feature_list.json --summary
 
-# 3. Sensor sau khi sửa file
+# 3. Post-edit sensor
 node scripts/post-edit-check.mjs --cmd "npm test" -- src/index.js
 
-# 4. Chạy dry-run vòng lặp (an toàn, không gọi agent)
+# 4. Dry-run outer loop (safe, does not invoke an agent)
 bash scripts/ralph-runner.sh --feature-file feature_list.json --dry-run
 ```
 
-## Chạy vòng lặp tự trị (tùy chọn, cần đủ 3 khóa an toàn)
+## Autonomous Outer Loop (Optional — Requires 3 Safety Locks)
 
-1. **Branch riêng (không chạy trực tiếp trên `main`/`master`).**
-2. **Sandbox / quyền giới hạn phù hợp + trần vòng lặp (`--max-iters`) + circuit breaker (`--max-consecutive-fails 3`).**
-3. **Fresh-Context Evaluator:** truyền `--evaluator-cmd "<lệnh gọi phiên chỉ đọc>"` để một ngữ cảnh sạch kiểm chéo độc lập trước khi tính là hoàn thành.
+1. **Dedicated branch (never run directly on `main`/`master`).**
+2. **Appropriate sandbox/permissions + loop cap (`--max-iters`) + circuit breaker (`--max-consecutive-fails 3`).**
+3. **Fresh-Context Evaluator:** pass `--evaluator-cmd "<read-only evaluator command>"` so a clean context cross-checks before marking complete.
 
-Ví dụ:
+Example:
 
 ```bash
 bash scripts/ralph-runner.sh \
@@ -58,9 +58,9 @@ bash scripts/ralph-runner.sh \
   --max-consecutive-fails 3
 ```
 
-Mỗi tiến trình agent nhận các biến môi trường: `HARNESS_FEATURE_ID`, `HARNESS_ITERATION`, `HARNESS_FEATURE_FILE`. Agent chỉ được làm **đúng 1 tính năng**, chạy `verificationCmd`, cập nhật `evidence` trong `feature_list.json`, ghi log/commit git rồi thoát.
+Each agent invocation receives `HARNESS_FEATURE_ID`, `HARNESS_ITERATION`, and `HARNESS_FEATURE_FILE`. It must complete **exactly 1 feature**, run `verificationCmd`, attach `evidence` in `feature_list.json`, commit cleanly, and exit.
 
-## Kiểm thử mẫu này
+## Testing This Template
 
 ```bash
 node --test /mnt/c/Users/LEGION/.agent-tooling/templates/project-harness/scripts/*.test.mjs

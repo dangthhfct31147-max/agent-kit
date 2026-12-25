@@ -1,26 +1,26 @@
 # Project Agent Contract
 
-Giữ file này ≤ 50 dòng. Chỉ ghi lệnh kiểm chứng được, ranh giới thư mục và rào chắn an toàn; không dán văn xuôi kiến trúc dài dòng.
+Keep this file <= 50 lines. Record only verifiable commands, directory boundaries, and safety guardrails; do not paste long architecture prose.
 
-## Lệnh bắt buộc
-- **Khởi động & smoke:** `bash scripts/init.sh`
-- **Test nhanh:** `<npm test | pytest | cargo test>`
+## Required Commands
+- **Start & smoke:** `bash scripts/init.sh`
+- **Quick tests:** `<npm test | pytest | cargo test>`
 - **Lint / typecheck:** `<npm run lint && npm run typecheck>`
-- **Post-edit sensor:** `node scripts/post-edit-check.mjs --cmd "<test-hoặc-lint>" -- <file-vừa-sửa>`
-- **Kiểm tiến độ tính năng:** `node scripts/validate-feature-list.mjs feature_list.json --summary`
+- **Post-edit sensor:** `node scripts/post-edit-check.mjs --cmd "<test-or-lint>" -- <edited-file>`
+- **Feature progress:** `node scripts/validate-feature-list.mjs feature_list.json --summary`
 
-## Phạm vi & rào chắn
-- Chỉ sửa file thuộc tính năng hiện tại (`HARNESS_FEATURE_ID`). Không sửa test/spec cũ để ép PASS.
-- Mọi tính năng trong `feature_list.json` mặc định `"passes": false`. Không xóa feature và không sửa `verificationCmd` nếu không được người dùng cho phép rõ.
-- Chỉ chuyển `"passes": true` khi đã có `evidence` gồm `command`, `result`, và `verifiedAt` (ISO 8601).
-- Không commit secret, token hoặc `.env`. Không chạy `ralph-runner.sh` trực tiếp trên `main`/`master`.
+## Scope & Guardrails
+- Edit only files belonging to the current feature (`HARNESS_FEATURE_ID`). Never weaken old tests/specs to force a PASS.
+- Every feature in `feature_list.json` defaults to `"passes": false`. Do not delete features or edit `verificationCmd` without explicit user approval.
+- Flip `"passes": true` only after attaching `evidence` containing `command`, `result`, and `verifiedAt` (ISO 8601).
+- Never commit secrets, tokens, or `.env`. Never run `ralph-runner.sh` directly on `main`/`master`.
 
-## Quy trình mỗi phiên sạch
-1. Chạy `bash scripts/init.sh` và `git log -5 --oneline`.
-2. Đọc `feature_list.json` và `.agent-handoff.md` (nếu có); chọn **đúng 1** tính năng chưa đạt đầu tiên.
-3. Implement tối thiểu đủ đạt `verificationCmd`, thêm test hồi quy cho lỗi mới.
-4. Chạy `verificationCmd` + lint/typecheck, ghi `evidence` thật, commit gọn rồi kết thúc phiên.
+## Clean-Session Workflow
+1. Run `bash scripts/init.sh` and `git log -5 --oneline`.
+2. Read `feature_list.json` and `.agent-handoff.md` (if present); pick **exactly 1** first failing feature.
+3. Implement the minimum required to pass `verificationCmd` and add a regression test for any bug fixed.
+4. Run `verificationCmd` + lint/typecheck, record real `evidence`, make a clean commit, and exit.
 
 ## Fresh-Context Evaluator
-- Với thay đổi lớn nhiều lớp hoặc UI, tách nghiệm thu cuối (M3/review) sang phiên/subagent **chỉ đọc** có ngữ cảnh sạch.
-- Chấm từng tiêu chí từ mặc định `FAIL`; chỉ chuyển `PASS` khi mở được bằng chứng thực tế (output test, screenshot, DOM hoặc diff).
+- For large multi-layer or UI changes, split final acceptance (M3/review) to a **read-only** session/subagent in a clean context.
+- Grade each criterion from default `FAIL`; flip to `PASS` only after opening concrete evidence (test output, screenshot, DOM, or diff).

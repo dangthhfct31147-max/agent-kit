@@ -1,32 +1,32 @@
-# Quy tắc: Bảo trì môi trường agent, MCP, Skill & Đồng bộ 3 client
+# Rules: Agent Environment Maintenance, MCP, Skills & 3-Client Sync
 
-Mở file này khi sửa rule, skill, hook, MCP, cấu hình client hoặc tra API thư viện qua Context7.
+Open this file when editing rules, skills, hooks, MCP configs, client settings, or looking up library APIs via Context7.
 
-## Rút kinh nghiệm kiểm môi trường agent — 10/11/2026
+## Agent Environment Audit Lessons — Nov 10, 2026
 
-- Với file cấu hình, bản sao hoặc log có thể chứa credential, dùng bộ đọc chỉ xuất tên trường, trạng thái có/thiếu, đường dẫn và số đếm. Báo cáo, kế hoạch và hướng dẫn tiếp theo chỉ ghi tên secret hoặc biến môi trường.
-- Trước khi sửa tài nguyên dùng chung giữa các client, xác định client sở hữu, nơi thực sự nạp cấu hình, nguồn môi trường của tiến trình và phạm vi ảnh hưởng.
-- Kiểm cấu trúc hợp lệ, chạy bằng dữ liệu giả và nghiệm thu trên client/provider thật là ba mức bằng chứng riêng. `exit=0` của hook không chứng minh đã hoạt động; phải kiểm tác dụng qua client.
-- Với thay đổi cấu hình hoặc quy tắc, phân biệt xác nhận ghi, đọc lại đúng nội dung và client thực sự nạp/thực thi. Nếu báo ghi thành công nhưng đọc lại rỗng hoặc khác, ghi chưa xác minh; không thêm bản trùng hay sửa database trực tiếp để ép thành công.
-- Nếu thiếu credential hay thao tác bên ngoài, ghi checkpoint đang chờ và hệ quả khi khởi chạy. Chỉ khẳng định API/config không hỗ trợ sau khi đã kiểm nguồn đúng phiên bản hoặc tái hiện hành vi.
+- For configs, backups, or logs that may contain credentials, use readers that emit only key names, present/missing status, paths, and counts. Reports, plans, and follow-up guides record only secret names or environment variable names.
+- Before modifying shared resources across clients, identify the owning client, where configuration actually loads, process environment source, and blast radius.
+- Structural checks, mock runs, and live client/provider checks are three separate evidence levels. Hook `exit=0` does not prove it worked; verify actual effect inside the client.
+- For config or rule edits, distinguish write confirmation, re-read verification, and live client loading/execution. If a write reports success but re-read returns empty or different content, mark unverified; do not add duplicates or edit databases directly.
+- If credentials or external actions are missing, record a pending checkpoint and launch impact. State an API/config is unsupported only after verifying the exact version docs or reproducing the behavior.
 
-## Chọn skill và kiểm chứng
+## Skill Selection and Verification
 
-- Khi ví dụ trong skill khác tool/schema đang nạp, dùng hợp đồng thực tế; chỉ truyền tham số được hỗ trợ.
-- Chọn skill có workflow phù hợp và công cụ thực sự có sẵn. Chỉ đọc tài liệu phụ khi cần cho tác vụ.
-- Kiểm tra nguồn upstream trước khi cập nhật; giữ đường khôi phục (backup private + SHA-256 + `restore.mjs`) khi dọn skill/hướng dẫn.
-- Tra phiên bản, API hoặc cách dùng thư viện qua **Context7 MCP** mặc định. Dùng `context7-cli` khi cần cấu hình CLI hoặc MCP gặp lỗi.
+- When a skill example differs from the currently loaded tool schema, follow the live contract and pass only supported parameters.
+- Choose skills whose workflow matches the task and whose tools are actually available; open reference files only when needed.
+- Check upstream sources before updating; preserve a restore path (private backup + SHA-256 + `restore.mjs`) before pruning skills or rules.
+- Look up library versions, APIs, and usage through **Context7 MCP** by default. Use `context7-cli` when configuring the CLI or when MCP fails.
 
-## Lõi chung của các client
+## Shared Core Across Clients
 
-- Nguồn quy tắc chung là `C:/Users/LEGION/.agent-tooling/AGENTS.md`. Sửa nguồn rồi chạy `node C:/Users/LEGION/.agent-tooling/sync-policy.mjs` để cập nhật bản Codex được sinh. Cursor dùng User Rules native + hook `sessionStart`. Antigravity dùng file include + `skills.json` riêng cho Windows/WSL.
-- Khi bảo trì môi trường agent, đọc `C:/Users/LEGION/.agent-tooling/README.md` và `REQUIREMENTS.md`. Sau khi đổi danh mục skill, chạy `node sync-shared-guidance.mjs` rồi `--check`, và chạy `node tools/verify-ecosystem.mjs`.
-- Trước khi ghi vào skill/rule qua symlink, junction hoặc hardlink, xác định đích thật và phạm vi đã được giao. Không ghi xuyên liên kết sang client khác ngoài phạm vi.
-- Skill portable nằm trong `C:/Users/LEGION/.agents/skills`. Với tên nằm trong [danh mục dùng chung](../shared-skills.md), mở đúng `SKILL.md` ở gói nguồn. Cache plugin do plugin manager quản lý; không sửa trực tiếp.
-- AgentMemory dùng daemon/store local đã khai báo; mất daemon phải báo unavailable, không coi fallback RAM là lưu bền. Chỉ ghi nhớ khi người dùng yêu cầu hoặc cho phép rõ.
-- Cursor dùng ứng dụng Codex qua bridge `codex-apps/`, chỉ với tool đọc nằm trong allowlist. Credential và quyết định approval ở Codex.
+- Single source of rules: `C:/Users/LEGION/.agent-tooling/AGENTS.md`. Edit the source and run `node C:/Users/LEGION/.agent-tooling/sync-policy.mjs` to regenerate Codex's file. Cursor uses native User Rules + `sessionStart` hook. Antigravity uses file includes + separate `skills.json` files for Windows/WSL.
+- When maintaining agent environments, read `C:/Users/LEGION/.agent-tooling/README.md` and `REQUIREMENTS.md`. After changing the skill catalog, run `node sync-shared-guidance.mjs`, `--check`, and `node tools/verify-ecosystem.mjs`.
+- Before writing to a skill/rule through a symlink, junction, or hardlink, resolve the real target and assigned scope. Never write across links into another client out of scope.
+- Portable skills live in `C:/Users/LEGION/.agents/skills`. Open the source `SKILL.md` listed in [shared-skills.md](../shared-skills.md). Plugin caches are managed by plugin managers; never edit them directly.
+- AgentMemory uses the declared local daemon/store; report unavailable if the daemon is down, and never treat an in-memory fallback as persistent. Write memories only on explicit user request or approval.
+- Cursor accesses Codex apps through the `codex-apps/` bridge, restricted to allowlisted read-only tools. Credentials and approvals remain in Codex.
 
-## Rút kinh nghiệm từ lịch sử chat (Build Partner — 3 client)
+## Learning from Chat History (Build Partner — 3 Clients)
 
-- Khi người dùng yêu cầu rút kinh nghiệm từ lịch sử chat Codex (trên **Codex, Cursor hoặc Antigravity**), dùng đúng nguồn chung: `C:/Users/LEGION/.codex/skills/build-partner/SKILL.md` (WSL: `/mnt/c/Users/LEGION/.codex/skills/build-partner/SKILL.md`) và [hướng dẫn đọc lịch sử](../../.codex/skills/build-partner/references/history.md).
-- Dùng `scripts/session-history.mjs` (đọc cả `.jsonl` và `.jsonl.zst` bằng Node có `createZstdDecompress`, không giải nén ra đĩa; đã kiểm trên Windows Node 26 và WSL Node 24). Luôn chốt `--since`/`--until`, truyền `--exclude <ID_chat_hiện_tại>` khi biết, hợp nhất theo chat ID, kiểm `readErrors` trước khi kết luận độ bao phủ và không tự quét lịch sử nếu người dùng không yêu cầu.
+- When asked to learn from Codex chat history (in **Codex, Cursor, or Antigravity**), use the single shared source: `C:/Users/LEGION/.codex/skills/build-partner/SKILL.md` (WSL: `/mnt/c/Users/LEGION/.codex/skills/build-partner/SKILL.md`) and its history reference guide (`../../.codex/skills/build-partner/references/history.md`).
+- Use `scripts/session-history.mjs` (reads both `.jsonl` and `.jsonl.zst` via Node `createZstdDecompress` without unpacking to disk; tested on Windows Node 26 and WSL Node 24). Always set `--since`/`--until`, pass `--exclude <current_chat_id>` when known, merge by chat ID, check `readErrors` before claiming coverage, and never scan history unprompted.

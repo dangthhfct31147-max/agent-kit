@@ -5,7 +5,7 @@
   "features": [
     {
       "id": "F001",
-      "title": "Healthcheck endpoint trả 200 OK và JSON đúng schema",
+      "title": "Healthcheck endpoint returns 200 OK with valid JSON schema",
       "category": "backend",
       "verificationCmd": "node --test tests/health.test.mjs",
       "passes": false,
@@ -13,7 +13,7 @@
     },
     {
       "id": "F002",
-      "title": "Trang chủ hiển thị trạng thái kết nối và vượt smoke check",
+      "title": "Homepage displays connection status and passes smoke check",
       "category": "ui",
       "verificationCmd": "node --test tests/ui-smoke.test.mjs",
       "passes": false,
