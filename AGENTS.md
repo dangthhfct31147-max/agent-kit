@@ -1,32 +1,31 @@
-# AGENTS.md — agent-kit (optimizing-agentic-coding)
+# AGENTS.md — agent-kit
 
-Archive and engineering reference for agentic coding optimization runs (Dec 19–24, 2026) across Antigravity, Codex, and Cursor.
+Zero-dependency Node.js v24+ toolkit, rule templates, project harness, and reproducible benchmarks for AI coding agents across Codex, Cursor, and Antigravity.
 
 ## Directory Layout
-- `assets/` — Self-contained SVG banner (`hero-banner.svg`) and GitHub social preview (`social-preview.svg`, `social-preview.png`).
-- `README.md` — Project homepage, measured metrics table, capabilities, and usage guide.
-- `docs/TIMELINE.md` — Timeline linking Codex sessions, Antigravity sessions, reports, and benchmarks.
-- `docs/PLAYBOOK.md` — AI Engineer playbook (context, workflow, routing, M1–M4, anti-patterns).
-- `runs/antigravity/` — 4 exported Antigravity sessions in Markdown.
-- `runs/codex/` — 5 exported Codex sessions in Markdown (merged multi-file rollouts).
-- `reports/` — 9 acceptance reports from `.agent-tooling/reports/` (Dec 22–24, 2026).
-- `benchmarks/workflow-verification-benchmark/` — Reproducible empirical benchmark suite.
-- `snapshots/agent-tooling-2026-12-24/` — Selective snapshot of rules, tools, templates, and telemetry as of Dec 24, 2026.
-- `scripts/export-runs.mjs` — Export script driven by `manifest.json` (Node.js v24, 0 dependencies).
-- `manifest.json` — Source manifest for export.
-- `LICENSE`, `CONTRIBUTING.md`, `SECURITY.md` — MIT license, contribution guide, and security policy.
-- `.github/workflows/ci.yml` — CI workflow for SVG validation, benchmark tests, CLI smoke checks, and secret scanning.
+- `assets/` — Self-contained SVG banner (`hero-banner.svg`) and GitHub social preview (`social-preview.svg`).
+- `README.md` — Product overview, comparison vs. default agents, quick start, and reproducible metrics.
+- `docs/PLAYBOOK.md` — AI Engineer field guide (context, routing, M1–M4, anti-patterns).
+- `rules/` — Portable Tier-1 core template (`AGENTS.core.template.md`) and 3 on-demand rule docs.
+- `tools/` — Zero-dependency CLIs (`agent-ops.mjs`, `route-hybrid-workflow.mjs`, `auto-regression-loop.mjs`, `validate-handoff.mjs`, `telemetry-store.mjs`, `fast-git.mjs`, `codex-regression/`) and `workflow-perf.test.mjs`.
+- `templates/project-harness/` — Fail-closed `feature_list.json`, `init.sh`, `validate-feature-list.mjs`, `post-edit-check.mjs`, and `ralph-runner.sh`.
+- `benchmarks/workflow-verification-benchmark/` — Reproducible empirical benchmark suite (Exp1–Exp5 + CLI speed runner).
+- `.github/workflows/ci.yml` — CI workflow for SVG validation, unit/parity tests, CLI smoke checks, and secret scanning.
 
 ## Common Commands
 ```bash
-# Re-export runs, reports, benchmark, and snapshot (with secret redaction)
-node scripts/export-runs.mjs
+# Parity & regression tests for tools/
+node --test tools/workflow-perf.test.mjs
 
-# Run the empirical benchmark suite
-cd benchmarks/workflow-verification-benchmark && node --test tests/webapp.test.mjs && node run-all.mjs
+# Project harness template tests
+node --test templates/project-harness/scripts/*.test.mjs
+
+# Empirical benchmark suite (Exp1-Exp4 + Exp5)
+cd benchmarks/workflow-verification-benchmark && node --test tests/webapp.test.mjs && node run-all.mjs && node experiments/exp5-router-portfolio-eval.mjs
 ```
 
 ## Invariants
-- Read-only against source directories (`~/.gemini/antigravity/brain/`, `~/.codex/sessions/`, `~/.agent-tooling/`, `~/.gemini/antigravity/scratch/`). Never modify, delete, or move source files.
-- Every exported file and snapshot must pass secret redaction (`[REDACTED]`). Never store API keys, tokens, private keys, or CSRF tokens.
-- Never modify internal Antigravity databases or protobuf files directly.
+- Zero external dependencies (pure Node.js v24+ built-ins only).
+- Never modify test fixtures under `benchmarks/workflow-verification-benchmark/webapp-*` (preserves exact published token and BM25 measurements).
+- Never commit personal paths, private logs, API keys, tokens, or private keys.
+- All mutating CLI operations (`rollback --apply`, `profile --apply`) default to dry-run/read-only.

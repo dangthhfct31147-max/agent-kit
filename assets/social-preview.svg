@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-labelledby="sp-title sp-desc">
   <title id="sp-title">agent-kit — Agentic Coding Benchmarks &amp; Toolkit</title>
-  <desc id="sp-desc">3-tier context architecture, self-measuring multi-client router, and reproducible benchmarks for Codex, Cursor, and Antigravity.</desc>
+  <desc id="sp-desc">Contract-first workflow, self-measuring multi-client router, fail-closed harness, and reproducible benchmarks for Codex, Cursor, and Antigravity.</desc>
   <defs>
     <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
       <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#334155" stroke-width="1" opacity="0.14" />
@@ -39,9 +39,9 @@
 
   <!-- Center hero -->
   <text x="80" y="198" class="sans" font-size="78" font-weight="700" letter-spacing="-1.6" fill="#F8FAFC">agent-kit</text>
-  <text x="430" y="194" class="mono" font-size="19" font-weight="500" fill="#64748B">/ optimizing-agentic-coding</text>
+  <text x="430" y="194" class="mono" font-size="19" font-weight="500" fill="#64748B">0-dep workflow toolkit</text>
 
-  <text x="80" y="248" class="sans" font-size="25" font-weight="400" fill="#CBD5E1">3-tier context architecture, self-measuring multi-client router,</text>
+  <text x="80" y="248" class="sans" font-size="25" font-weight="400" fill="#CBD5E1">Contract-first routing, fail-closed harness, M1–M4 QA,</text>
   <text x="80" y="282" class="sans" font-size="25" font-weight="400" fill="#CBD5E1">and reproducible benchmarks for Codex, Cursor, and Antigravity</text>
 
   <!-- Badge row (y=320) -->
@@ -101,9 +101,9 @@
     <g transform="translate(855, 0)">
       <rect x="0" y="0" width="265" height="154" rx="14" fill="#111C30" stroke="#1E293B" stroke-width="1.2" />
       <rect x="0" y="0" width="265" height="4" rx="2" fill="#A78BFA" opacity="0.85" />
-      <text x="24" y="64" class="sans" font-size="44" font-weight="700" fill="#A78BFA">-80.0%</text>
-      <text x="24" y="98" class="sans" font-size="17" font-weight="600" fill="#F1F5F9">Skill Metadata</text>
-      <text x="24" y="126" class="mono" font-size="13" fill="#94A3B8">138,465 → 27,625 chars</text>
+      <text x="24" y="64" class="sans" font-size="44" font-weight="700" fill="#A78BFA">-75.6%</text>
+      <text x="24" y="98" class="sans" font-size="17" font-weight="600" fill="#F1F5F9">Wait Rounds</text>
+      <text x="24" y="126" class="mono" font-size="13" fill="#94A3B8">624 → 152 vs. Micro</text>
     </g>
   </g>
 </svg>

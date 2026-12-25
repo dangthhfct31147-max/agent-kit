@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/hero-banner.svg" alt="agent-kit — Agentic Coding architecture, routing, and benchmarks for Antigravity, Codex, and Cursor" width="100%" />
+  <img src="assets/hero-banner.svg" alt="agent-kit — Contract-first routing, fail-closed harness, M1–M4 QA, and reproducible benchmarks for AI coding agents" width="100%" />
 </p>
 
 <p align="center">
@@ -9,169 +9,78 @@
   <img src="https://img.shields.io/badge/Dependencies-0-0EA5E9?style=flat-square" alt="0 Dependencies" />
   <img src="https://img.shields.io/badge/Clients-Antigravity%20%7C%20Codex%20%7C%20Cursor-1E293B?style=flat-square" alt="Clients: Antigravity | Codex | Cursor" />
   <img src="https://img.shields.io/badge/Evidence-M1--M4-10B981?style=flat-square" alt="Evidence M1-M4" />
-  <img src="https://img.shields.io/badge/Archive-9%20Runs%20%C2%B7%209%20Reports-6366F1?style=flat-square" alt="Archive: 9 Runs · 9 Reports" />
 </p>
 
 <p align="center">
-  <a href="#standout-capabilities">Standout Capabilities</a> ·
+  <a href="#why-agent-kit">Why agent-kit</a> ·
+  <a href="#3-minute-quick-start">Quick Start</a> ·
   <a href="#architecture">Architecture</a> ·
-  <a href="#measured-results">Measured Results</a> ·
-  <a href="#usage">Usage</a> ·
-  <a href="#repository-structure">Repository Structure</a> ·
-  <a href="#safety-and-reproducibility">Safety</a> ·
+  <a href="#reproducible-benchmarks">Benchmarks</a> ·
+  <a href="#repository-structure">Structure</a> ·
   <a href="#contributing-and-license">License</a>
 </p>
 
 ---
 
-**`agent-kit`** (originating from the `optimizing-agentic-coding` workspace) archives, standardizes, and empirically verifies agentic coding optimization runs from **Dec 19–24, 2026** across **Codex**, **Antigravity**, and **Cursor**. It packages four artifacts AI Engineers can put to work immediately: a field playbook, zero-dependency Node.js CLI tools, a reproducible benchmark suite, and a redacted configuration snapshot.
+**`agent-kit`** is a **zero-dependency Node.js v24+ toolkit, rule set, project harness, and empirical benchmark suite** for developers running AI coding agents across **Codex**, **Cursor**, and **Antigravity**. It replaces ad-hoc prompting with deterministic engineering guardrails that work identically on Linux, WSL, and Windows.
 
-## Standout Capabilities
+## Why `agent-kit`?
 
-| Capability | Problem Addressed | Key Measured Outcome | Tool / Reference |
-|---|---|---|---|
-| 3-Tier Context Architecture | Token budget truncation and diluted skill selection | `AGENTS.md` `-66.1%`, `workflows.md` `-94.7%`, Top-1 skill `40/40` | [`docs/PLAYBOOK.md`](docs/PLAYBOOK.md) |
-| Self-Measuring Multi-Client Router | Over-fragmented folders or conflicting parallel edits | `-50.0%` tokens, `-93.0%` expected defects, `3/3` risky runs blocked | [`route-hybrid-workflow.mjs`](snapshots/agent-tooling-2026-12-24/tools/route-hybrid-workflow.mjs) |
-| Unified `agent-ops.mjs` Entrypoint | Scattered scripts across WSL and Windows | 9 commands in 1 CLI; dry-run by default for writes | [`agent-ops.mjs`](snapshots/agent-tooling-2026-12-24/tools/agent-ops.mjs) |
-| Contract-First & 2-Phase Orchestrator | Silent integration bugs slipping past local unit tests | `contracts.mjs` blocks `6/6` cross-module faults (`5/6` silent) | [`benchmark`](benchmarks/workflow-verification-benchmark/results/summary.md) |
-| Regression Loop & M1–M4 Verification | Blind retry loops and mock-based false PASS reports | Technical vs. human triage, 24 regression cases, read-only gate | [`auto-regression-loop.mjs`](snapshots/agent-tooling-2026-12-24/tools/auto-regression-loop.mjs) |
-| Handoff & Zero-Dep Project Harness | Single-client lock-in on quota limits or long runs | Role + `fallback` handoff, fail-closed `feature_list.json`, 3-strike | [`project-harness/`](snapshots/agent-tooling-2026-12-24/templates/project-harness/README.md) |
+Here is what changes when you install `agent-kit` compared to using a default AI coding agent out of the box:
 
-### 1. 3-Tier Context Architecture (Progressive Disclosure)
-- The global core `AGENTS.md` holds only invariants and on-demand pointers (`10,342 B → 3,507 B`, `-66.1%`). `workflows.md` dropped from `22,799 B → 1,209 B` (`-94.7%`).
-- Heavy rules and `SKILL.md` files split detailed material into `references/` (`-74.3%` to `-78.9%` tier-2 size reduction).
-- Skill manifests across 6 roots dropped from `420 → 116 → 114` (`-72%`), and `duplicateGroups` dropped from `122 → 1` (`-99%`).
-- Post-adoption evaluation (`exp7`) kept Top-1 skill selection at `40/40 (100%)` and rule routing at `10/10 (100%)`, bringing Antigravity WSL plugin budget down to `~4,685 / 20,000 tok`.
+| Failure Mode (Default Agent) | What `agent-kit` Changes | Verified Evidence (Reproducible) |
+|---|---|---|
+| **Silent cross-module bugs:** local unit tests pass, yet integrated code breaks | **Contract-first cohesive modules (4–8 files):** locks `contracts/` and contract tests before coding, resets context per module | Blocks **6/6** cross-module faults (`5/6` silent with no runtime crash); **-93.0%** expected defects |
+| **Guessing when to parallelize:** subagents overwrite files or waste tokens on shifting specs | **Self-measuring router (`agent-ops route`):** computes `gitChurn`, static JS/TS + Python DAG (`dagWidth`, Tarjan SCC), contract status, and model tiers (`Scout`/`Builder`/`Architect`) | **12/12** accurate routes, **3/3** unsafe parallel configs blocked, **-50.0%** tokens, **-75.6%** wait rounds |
+| **Blind retry loops & test tampering:** agent edits failing assertions or loops on subjective feedback | **Fail-closed harness + loop detector (`ralph-runner.sh` + `agent-ops loop`):** locks `main`, rejects `verificationCmd` edits, trips 3-strike breaker, separates `agent_regression` vs. `human_collaboration_needed` | Enforced by automated regression tests; hunk-overlap + anti-FP gate stops blind retries |
+| **False PASS reports from mocks:** simulator runs reported as live verification | **M1–M4 evidence ladder (`check.mjs`) + Fresh-Context Read-Only Evaluator:** caps mocks at `M2` and defaults large/UI/release reviews to `FAIL` | 24-case verification catalog with deterministic exit codes |
+| **Single-client lock-in on quota limits:** switching tools forces manual chat recaps | **Client-agnostic handoff (`.agent-handoff.md` role + `fallback`) + fast 0-dep CLI:** seamless takeover across clients with built-in loose-Git acceleration | **3.65x–10.41x** faster CLI checks via [`fast-git.mjs`](tools/fast-git.mjs) (SHA-1 & SHA-256) |
 
-### 2. Self-Measuring Multi-Client Router (`route-hybrid-workflow.mjs`)
-- Measures 14-day `gitChurn`, builds a static JS/TS + Python dependency graph (Tarjan SCC cycle detection and `dagWidth`), runs contract tests fail-closed, and reads telemetry from `state/telemetry.jsonl`.
-- Selects between `hybrid-seq` (default, cohesive 4–8 file modules), `single-client-subagent` (`> 6` modules, `churn < 15%`, `dagWidth >= 2`), and `multi-client-parallel-worktree` (enforcing 4 hard locks: frozen contracts, separate git worktree per client, disjoint file ownership, and a single Integrator).
-- Handles unavailable clients via `--available-clients` and `--exclude-clients`. Across 12 portfolio scenarios, the router achieved `12/12` accuracy and blocked `3/3` unsafe parallel configurations.
+## 3-Minute Quick Start
 
-### 3. Unified Entrypoint (`agent-ops.mjs`)
-- Consolidates 9 operations (`status`, `route`, `handoff`, `loop`, `rollback`, `profile`, `sync-telemetry`, `log-run`, `list-backups`) into a single Node.js script that runs on both WSL and Windows.
-- Read-only commands execute immediately. Mutating commands (`rollback --apply`, `profile --apply`) default to dry-run / `--check` and require explicit confirmation.
+**Prerequisites:** Node.js `v24+` and Git (zero external packages).
 
-### 4. Contract-First, 2-Phase Orchestrator & Model Tiering
-- In the fault-injection benchmark, `6/6` cross-module faults passed local unit tests while failing integration tests (`5/6` silently with no runtime crash). Compact changelogs caught only `1/6` faults; locking `contracts/contracts.mjs` first blocked `6/6`.
-- Tasks touching 3+ files or carrying cross-module risk split into **Phase 1: Plan (read-only) → Phase 2: Execute**, paired with model tiering (`Scout` for search/lint, `Builder` for locked modules, `Architect` for design/contracts/review) to preserve Prompt Cache stability.
-
-### 5. Automated Regression Loop & M1–M4 Verification
-- `auto-regression-loop.mjs` combines repeated `fix`/`revert` commits (`>= 2`), Git hunk-overlap (`>= 3` edits to the same 15-line region), and repeated user revisions (`> 2`) to halt blind retries. It separates `agent_regression` (drafting test stubs mapped to 24 `codex-regression` cases) from `human_collaboration_needed` (for example, UI aesthetics requiring reference images or URLs).
-- The **M1–M4** evidence ladder ([`check.mjs`](snapshots/agent-tooling-2026-12-24/tools/codex-regression/check.mjs)) prevents mock runs from reporting a live PASS (mocks cap at M2). Changes affecting `>= 10` files, UI, or releases require a **Fresh-Context Read-Only Evaluator** defaulting to `FAIL`.
-
-### 6. Client-Agnostic Handoff & Zero-Dependency Project Harness
-- `.agent-handoff.md` (`<= 60` lines) assigns steps by role and `fallback` chain rather than hard-pinning one client, supporting clean takeovers across Antigravity, Codex, and Cursor.
-- [`templates/project-harness/`](snapshots/agent-tooling-2026-12-24/templates/project-harness/README.md) provides `AGENTS.md.template`, fail-closed `feature_list.json`, `init.sh`, `post-edit-check.mjs`, and `ralph-runner.sh` with `main`-branch protection, tamper guards, and a 3-strike circuit breaker.
-
-## Architecture
-
-```mermaid
-flowchart LR
-    DoD["Request & 4-Line DoD"] --> Plan["Phase 1: Read-Only Plan + agent-ops route"]
-    Plan --> Contract["Lock contracts/ & Tests"]
-    Contract --> Exec["Phase 2: Execute (hybrid-seq 4-8 files)"]
-    Exec --> Verify["M1-M4 Checks & Read-Only Evaluator"]
-    Verify --> Handoff["Handoff / Telemetry"]
-    Exec -->|"Stuck >= 2x / Repeated Fix"| Loop["Re-plan or agent-ops loop"]
-    Loop --> Plan
-```
-
-## Measured Results
-
-Figures taken directly from the Dec 22–24, 2026 acceptance reports and [`benchmarks/workflow-verification-benchmark/results/summary.md`](benchmarks/workflow-verification-benchmark/results/summary.md):
-
-| Metric | Before | After | Change |
-|---|---:|---:|---:|
-| Skill manifests (6 roots, `inventory.mjs`) | 420 | 116 → 114 | **-72%** |
-| Duplicate skill groups (`duplicateGroups`) | 122 | 1 | **-99%** |
-| Skill metadata (`metadataChars`) | 138,465 | 27,625 | **-80%** |
-| `AGENTS.md` (always-loaded core) | 10,342 B | 3,507 B | **-66.1%** |
-| `workflows.md` | 22,799 B | 1,209 B | **-94.7%** |
-| Antigravity WSL plugin budget | >20,000 tok (truncated) | ~4,685 / 20,000 tok | **No truncation** |
-| `route-hybrid-workflow.mjs` (12 scenarios) | 1,106,433 tok (Micro) | **553,689 tok** | **-50.0% tok, -93.0% defects** |
-| Config issues (`inventory.mjs`) | 16 | **0** | **Dead junctions removed** |
-| Fault injection (6 cross-module bugs) | 1/6 (Compact log) | **6/6** (`contracts.mjs`) | **0% blind spots** |
-
-## Usage
-
-**Prerequisites:** Node.js `v24+` and Git (0 external dependencies). Commands work identically on WSL/Linux and Windows PowerShell.
-
-### 1. Reproduce the Empirical Benchmark
-
-Run all unit/integration tests and the 3 experiments (Exp1 token/DAG/BM25 RAG, Exp2 fault injection, Exp3 scale and granularity sweep):
+### 1. Run the Unified CLI (`agent-ops.mjs`)
 
 ```bash
-cd benchmarks/workflow-verification-benchmark
-node --test tests/webapp.test.mjs && node run-all.mjs
-```
+# Show all commands and flags
+node tools/agent-ops.mjs --help
 
-Outputs are written to [`benchmarks/workflow-verification-benchmark/results/summary.md`](benchmarks/workflow-verification-benchmark/results/summary.md) and `results/report.json`.
+# Summarize repo progress (feature_list.json / task_plan.md / .agent-handoff.md / git)
+node tools/agent-ops.mjs status --repo .
 
-### 2. Daily Operations via `agent-ops.mjs`
+# Measure git churn, DAG width, and contracts -> recommend mode & model tier
+node tools/agent-ops.mjs route --repo . --exclude-clients codex
 
-Run directly from the repository snapshot (or substitute `~/.agent-tooling/tools/agent-ops.mjs` if installed globally):
+# Detect repeated git fix/revert commits and hunk-overlap hotspots
+node tools/agent-ops.mjs loop --repo . --days 30
 
-```bash
-OPS=snapshots/agent-tooling-2026-12-24/tools/agent-ops.mjs
-
-# Show commands and flags
-node "$OPS" --help
-
-# Summarize repo progress (feature_list / task_plan / handoff / git)
-node "$OPS" status --repo .
-
-# Route workflow & suggest model tiers (supports filtering available clients)
-node "$OPS" route --repo . --exclude-clients codex
-
-# Detect repeated git/hunk/chat loops to stop blind retries
-node "$OPS" loop --repo . --days 30
-
-# Inspect Cursor MCP profile (read-only by default)
-node "$OPS" profile show
-
-# Validate handoff checkpoint
-node "$OPS" handoff .agent-handoff.md
+# Validate a handoff checkpoint and resolve takeover for the active client
+node tools/agent-ops.mjs handoff .agent-handoff.md --resolve-for cursor
 ```
 
 | Command | Purpose | Default Mode |
 |---|---|---|
-| `status` | Live progress summary from `feature_list.json`, `task_plan.md`, `.agent-handoff.md`, and `git status` | Read-only |
-| `route` | Measure `gitChurn`, build DAG, run contract checks, and recommend mode plus `modelTierPlan` | Read-only |
-| `handoff` | Validate `.agent-handoff.md` and resolve takeover via `--resolve-for <client>` | Read-only |
-| `loop` | Scan repeated `fix`/`revert` commits, hunk-overlap, and chat history; classify `agent_regression` vs. `human_collaboration_needed` | Read-only |
+| `status` | Aggregate live state from `feature_list.json`, `task_plan.md`, `.agent-handoff.md`, and Git | Read-only |
+| `route` | Measure `gitChurn`, DAG, and contract tests; recommend `hybrid-seq` / `subagent` / `worktree` + model tiers | Read-only |
+| `handoff` | Validate `.agent-handoff.md` (schema, secrets, parallel locks, role + `fallback`) | Read-only |
+| `loop` | Scan repeated commits & hunk-overlap; draft regression test stubs or request human input | Read-only |
+| `rollback` | Inspect or restore a backup containing `restore.mjs` | Dry-check (`--apply` confirms) |
+| `profile` | View or switch Cursor MCP profiles (`coding`, `ui`, `deploy`, `full`) | Dry-run (`--apply` confirms) |
+| `sync-telemetry` | Sync anonymized session metrics into `.agent-telemetry.jsonl` | Writes telemetry |
+| `log-run` | Record one run outcome into telemetry | Writes telemetry |
 | `list-backups` | List available backups containing `restore.mjs` | Read-only |
-| `rollback` | Restore from a backup snapshot | Dry-check (`--apply` needs confirmation) |
-| `profile` | View or switch Cursor MCP profiles (`coding`, `ui`, `deploy`, `full`) | Dry-run (`--apply` needs confirmation) |
-| `sync-telemetry` | Sync anonymized Codex session metrics into `state/telemetry.jsonl` | Writes telemetry |
-| `log-run` | Append a single run outcome record to telemetry | Writes telemetry |
 
-### 3. Feature Updates with the 4-Line DoD Prompt
-
-Start large feature requests with a 4-line Definition of Done so the agent locks scope during Phase 1:
-
-```text
-Goal: <specific output and target repository>
-Scope: <allowed files or modules>
-Done when: <tests, verifier command, or UI flow that must PASS>
-Out of scope: <files or behavior not to touch>
-```
-
-For changes spanning 3+ files, the agent plans read-only first, locks `contracts/` and tests when module boundaries change, edits in cohesive 4–8 file batches, stops to re-plan after 2 stuck attempts, and writes `.agent-handoff.md` when switching modules or clients.
-
-### 4. Bootstrap Project Harness for a New Repository
-
-Copy the zero-dependency template into a target repository:
+### 2. Add the Fail-Closed Project Harness to Any Repo
 
 ```bash
+AGENT_KIT_DIR=/path/to/agent-kit
 TARGET_REPO=/path/to/your-repo
-cp -r snapshots/agent-tooling-2026-12-24/templates/project-harness/scripts "$TARGET_REPO/"
-cp snapshots/agent-tooling-2026-12-24/templates/project-harness/AGENTS.md.template "$TARGET_REPO/AGENTS.md"
-cp snapshots/agent-tooling-2026-12-24/templates/project-harness/feature_list.example.json "$TARGET_REPO/feature_list.json"
+cp -r "$AGENT_KIT_DIR/templates/project-harness/scripts" "$TARGET_REPO/"
+cp "$AGENT_KIT_DIR/templates/project-harness/AGENTS.md.template" "$TARGET_REPO/AGENTS.md"
+cp "$AGENT_KIT_DIR/templates/project-harness/feature_list.example.json" "$TARGET_REPO/feature_list.json"
 chmod +x "$TARGET_REPO/scripts/init.sh" "$TARGET_REPO/scripts/ralph-runner.sh"
 ```
-
-Run the standard harness checks in the target repository:
 
 ```bash
 bash scripts/init.sh
@@ -180,94 +89,116 @@ node scripts/post-edit-check.mjs --cmd "npm test" -- src/index.js
 bash scripts/ralph-runner.sh --feature-file feature_list.json --dry-run
 ```
 
-### 5. Verify Regression Evidence on M1–M4
+### 3. Drop In the Thin Rule Core
+
+Copy [`rules/AGENTS.core.template.md`](rules/AGENTS.core.template.md) (`< 2,500 B`) into your agent's global or project instructions and keep the three detailed guides under [`rules/`](rules/) on demand.
+
+### 4. Score Verification Evidence on M1–M4
 
 ```bash
-# List all 24 sample regression cases
-node snapshots/agent-tooling-2026-12-24/tools/codex-regression/check.mjs --list
+# List all 24 verification catalog cases
+node tools/codex-regression/check.mjs --list
 
-# Validate JSON evidence via stdin (mock live verification caps at M2 and exits 1)
+# Mock live verification caps at M2 and exits 1
 echo '{"cases":[{"id":"media","target":3,"facts":{"playedMs":3000,"seek":true},"evidence":{"change":"diff video","test":{"pass":true,"ref":"fixture media"},"live":{"kind":"mock","pass":true,"ref":"simulator"}}}]}' \
-  | node snapshots/agent-tooling-2026-12-24/tools/codex-regression/check.mjs
+  | node tools/codex-regression/check.mjs
 ```
 
-| Level | Minimum Requirement |
-|---|---|
-| **M1** | `change` points to a diff or re-read file output |
-| **M2** | `test.pass: true` with real command and output (mocks cap at M2) |
-| **M3** | `live.kind: "real"`, `live.pass: true` on the actual target environment |
-| **M4** | `before`/`after` metric comparison under identical conditions (`sameConditions: true`, `representative: true`) |
+### 5. Start Non-Trivial Tasks with a 4-Line DoD
 
-### 6. Open as an Antigravity Project & Export New Runs
+```text
+Goal: <specific output and target repository>
+Scope: <allowed files or modules>
+Done when: <tests, verifier command, or UI flow that must PASS>
+Out of scope: <files or behavior not to touch>
+```
 
-Antigravity does not allow reassigning `projectId` for older chats, so the repository is tracked as a standard workspace on disk:
-1. Open **Projects → Add Project** in the Antigravity App sidebar.
-2. Select **`E:\Work\Local\Projects\optimizing-agentic-coding`** (WSL: `/mnt/e/Work/Local/Projects/optimizing-agentic-coding`).
-3. Related Antigravity conversations are tagged **`optimizing-agentic-coding`**.
+## Architecture
 
-To archive new sessions, add entries to [`manifest.json`](manifest.json) and run:
+```mermaid
+flowchart LR
+    DoD["Request & 4-Line DoD"] --> Plan["Phase 1: Read-Only Plan + agent-ops route"]
+    Plan --> Contract["Lock contracts/ & Contract Tests"]
+    Contract --> Exec["Phase 2: Execute (hybrid-seq 4-8 files)"]
+    Exec --> Verify["M1-M4 Checks & Read-Only Evaluator"]
+    Verify --> Handoff["Handoff / Telemetry"]
+    Exec -->|"Stuck >= 2x / Repeated Fix"| Loop["Re-plan or agent-ops loop"]
+    Loop --> Plan
+```
+
+## Reproducible Benchmarks
+
+Every figure below is reproducible directly from [`benchmarks/workflow-verification-benchmark/`](benchmarks/workflow-verification-benchmark/README.md):
+
+| Benchmark | Baseline | With `agent-kit` | Change |
+|---|---:|---:|---:|
+| Folder cohesion (`exp1`, cross-folder edges) | 80.0% (`webapp-micro`) | **28.6%** (`webapp-cohesive`) | **-51.4 pts** |
+| Local BM25 cross-module `Recall@3` (`exp1`) | 36.1% (`webapp-micro`) | **66.7%** (`webapp-cohesive`) | **+30.6 pts** |
+| Fault injection (`exp2`, 6 cross-module bugs) | 1/6 (compact log) | **6/6** (`contracts.mjs`) | **0% blind spots** |
+| Portfolio routing (`exp5`, 12 scenarios, tokens) | 1,106,433 (Micro) | **553,689** | **-50.0%** |
+| Portfolio routing (`exp5`, wait rounds) | 624 (Micro) | **152** | **-75.6%** |
+| Portfolio routing (`exp5`, expected defects) | 71.94 (Micro) | **5.03** | **-93.0%** |
+| Unsafe parallel configs blocked (`exp5`) | 0/3 | **3/3** | **100% blocked** |
+
+Run them yourself:
 
 ```bash
-node scripts/export-runs.mjs
+cd benchmarks/workflow-verification-benchmark
+node --test tests/webapp.test.mjs && node run-all.mjs
+node experiments/exp5-router-portfolio-eval.mjs
+node bench-workflow-speed.mjs --runs 5
 ```
+
+### CLI Speed Optimizations (`tools/fast-git.mjs`)
+
+Interleaved A/B benchmarks (`N=5`, median, Node v24.22.3) using pure Node.js loose-Git acceleration, parallel async discovery, Pigeonhole hunk pre-filtering, and in-process dispatch (zero external deps, no on-disk cache):
+
+| Command | Before (ms) | After (ms) | Speedup |
+|---|---:|---:|---:|
+| `agent-ops status --json` | 1,942.0 | **532.8** | **3.65x** |
+| `agent-ops route --json` | 3,835.1 | **446.6** | **8.59x** |
+| `route-hybrid direct --json` | 3,941.5 | **378.8** | **10.41x** |
+| `agent-ops loop --summary` | 6,164.1 | **726.2** | **8.49x** |
+| `auto-regression direct --summary` | 6,250.6 | **684.3** | **9.13x** |
+| `telemetry` batch write (`N=200`) | 28.2 | **0.5** | **52.0x** |
 
 ## Repository Structure
 
 ```text
-agent-kit/ (workspace: optimizing-agentic-coding)
+agent-kit/
 ├── assets/
-│   └── hero-banner.svg                     # Self-contained SVG banner for README
+│   ├── hero-banner.svg                    # README vector banner
+│   └── social-preview.svg                 # GitHub social preview SVG
 ├── docs/
-│   ├── PLAYBOOK.md                         # AI Engineer playbook (context, workflow, routing, M1-M4)
-│   └── TIMELINE.md                         # Timeline linking 9 runs, 9 reports, and benchmark
-├── runs/
-│   ├── antigravity/                        # 4 exported Antigravity sessions (Markdown)
-│   └── codex/                              # 5 exported Codex sessions (merged rollouts)
-├── reports/                                # 9 acceptance reports (Dec 22-24, 2026)
+│   └── PLAYBOOK.md                        # Field guide (context, routing, M1–M4, anti-patterns)
+├── rules/
+│   ├── AGENTS.core.template.md            # Thin global rule core (< 2,500 B)
+│   ├── hybrid-routing-and-handoff.md      # Routing, worktree locks & handoff rules
+│   ├── coding-and-python.md               # Engineering, API, Python venv & diff hygiene
+│   └── evidence-and-qa.md                 # M1–M4 ladder, loop closure & evaluator gate
+├── tools/
+│   ├── agent-ops.mjs                      # Single-entrypoint CLI dispatcher
+│   ├── route-hybrid-workflow.mjs          # Self-measuring Git/DAG/contract/telemetry router
+│   ├── auto-regression-loop.mjs           # Repeated-fix / hunk-overlap loop detector
+│   ├── validate-handoff.mjs               # Client-agnostic .agent-handoff.md validator
+│   ├── telemetry-store.mjs                # Cross-OS anonymized telemetry store
+│   ├── fast-git.mjs                       # Pure Node.js loose-Git accelerator (SHA-1/SHA-256)
+│   ├── workflow-perf.test.mjs             # Parity & regression test suite
+│   └── codex-regression/                  # 24-case M1–M4 verification catalog & scorer
+├── templates/
+│   └── project-harness/                   # Fail-closed feature list, init, sensor & Ralph loop
 ├── benchmarks/
-│   └── workflow-verification-benchmark/    # Reproducible benchmark suite (Node.js v24, 0 dep)
-├── snapshots/
-│   └── agent-tooling-2026-12-24/           # Selective snapshot: rules, tools, templates, telemetry
-├── scripts/
-│   └── export-runs.mjs                     # Exporter reading manifest.json with secret redaction
-├── manifest.json                           # Input source manifest
-├── .github/workflows/ci.yml                # GitHub Actions CI (SVG, tests, CLI, secret scan)
-├── LICENSE                                 # MIT License
-├── CONTRIBUTING.md                         # Contribution workflow and local checks
-├── SECURITY.md                             # Data safety policy and vulnerability reporting
-└── AGENTS.md                               # Repository-level agent instructions
+│   └── workflow-verification-benchmark/   # Exp1–Exp5 + CLI speed benchmark suite
+├── .github/workflows/ci.yml               # CI: SVG, tests, CLI smoke checks, secret guard
+├── AGENTS.md                              # Repo-level agent instructions
+├── CONTRIBUTING.md                        # Contribution workflow & local checks
+├── SECURITY.md                            # Security policy & disclosure process
+└── LICENSE                                # MIT License
 ```
-
-| Path | Description |
-|---|---|
-| [`docs/PLAYBOOK.md`](docs/PLAYBOOK.md) | 3-tier context, scale `N` tradeoffs, multi-client routing, M1–M4, and anti-patterns |
-| [`docs/TIMELINE.md`](docs/TIMELINE.md) | Chronological links across 4 Antigravity runs, 5 Codex runs, 9 reports, and the benchmark |
-| [`runs/antigravity/`](runs/antigravity/) | 4 Antigravity sessions exported from `transcript_full.jsonl` |
-| [`runs/codex/`](runs/codex/) | 5 Codex sessions exported from rollout JSONL files |
-| [`reports/`](reports/) | 9 acceptance reports from `.agent-tooling/reports/` |
-| [`benchmarks/workflow-verification-benchmark/`](benchmarks/workflow-verification-benchmark/) | Source code, tests, and Exp1–Exp3 results *(test fixtures under `webapp-*` remain unchanged to preserve exact token/BM25 measurements)* |
-| [`snapshots/agent-tooling-2026-12-24/`](snapshots/agent-tooling-2026-12-24/) | `AGENTS.md`, `rules/`, `templates/project-harness/`, `.mjs` tools, and `telemetry.jsonl` |
-| [`scripts/export-runs.mjs`](scripts/export-runs.mjs) & [`manifest.json`](manifest.json) | Automated export script and source manifest |
-| [`assets/hero-banner.svg`](assets/hero-banner.svg) | Vector banner for the repository homepage |
-
-<details>
-<summary><strong>3 Quick Reading Paths</strong></summary>
-
-1. **Apply in 10 minutes:** read [`docs/PLAYBOOK.md`](docs/PLAYBOOK.md) → copy [`templates/project-harness/`](snapshots/agent-tooling-2026-12-24/templates/project-harness/README.md) → run `agent-ops.mjs status` and `route`.
-2. **Verify the numbers:** read [`benchmarks/workflow-verification-benchmark/README.md`](benchmarks/workflow-verification-benchmark/README.md) → run `node --test tests/webapp.test.mjs && node run-all.mjs` → compare with [`reports/hybrid-3client-adoption-2026-12-24.md`](reports/hybrid-3client-adoption-2026-12-24.md).
-3. **Trace Dec 19–24 decisions:** start at [`docs/TIMELINE.md`](docs/TIMELINE.md) → open the matching session under [`runs/codex/`](runs/codex/) or [`runs/antigravity/`](runs/antigravity/).
-
-</details>
-
-## Safety and Reproducibility
-
-- [`scripts/export-runs.mjs`](scripts/export-runs.mjs) is **read-only** against source directories (`~/.gemini/antigravity/brain/`, `~/.codex/sessions/`, `~/.agent-tooling/`, `~/.gemini/antigravity/scratch/`). It never modifies, moves, or deletes original histories.
-- Exported files and snapshots pass through automatic secret redaction (`[REDACTED]`) for API keys, tokens, private keys, and CSRF tokens.
-- Internal Antigravity databases and protobuf files are never edited directly.
-- All `--apply` commands in `agent-ops.mjs` and every `git push` require explicit confirmation.
 
 ## Contributing and License
 
-- Contribution workflow and pre-PR checks: [`CONTRIBUTING.md`](CONTRIBUTING.md).
-- Security policy and leak reporting: [`SECURITY.md`](SECURITY.md).
+- Read [`docs/PLAYBOOK.md`](docs/PLAYBOOK.md) for the engineering methodology behind the tools.
+- Contribution guide and required checks: [`CONTRIBUTING.md`](CONTRIBUTING.md).
+- Security policy: [`SECURITY.md`](SECURITY.md).
 - License: [`MIT License`](LICENSE).

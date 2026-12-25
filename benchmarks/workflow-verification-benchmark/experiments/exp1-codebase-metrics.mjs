@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -7,22 +8,59 @@ const ROOT = path.resolve(__dirname, '..');
 
 /**
  * Primary estimator: BPE-like regex tokenizer for code & Vietnamese/English prose.
+ * Zero-allocation char-code scanner matching /[A-Za-z0-9_]+|[^\sA-Za-z0-9_]/g bit-for-bit.
  * Secondary cross-check estimator: Math.ceil(chars / 4).
  */
 export function countTokensBpeLike(text) {
   if (!text) return 0;
-  const matches = text.match(/[A-Za-z0-9_]+|[^\sA-Za-z0-9_]/g);
-  if (!matches) return 0;
+  const len = text.length;
   let total = 0;
-  for (const tok of matches) {
-    if (tok.length <= 4) total += 1;
-    else total += Math.ceil(tok.length / 4);
+  let i = 0;
+  while (i < len) {
+    const c = text.charCodeAt(i);
+    if ((c >= 65 && c <= 90) || (c >= 97 && c <= 122) || (c >= 48 && c <= 57) || c === 95) {
+      let j = i + 1;
+      while (j < len) {
+        const d = text.charCodeAt(j);
+        if ((d >= 65 && d <= 90) || (d >= 97 && d <= 122) || (d >= 48 && d <= 57) || d === 95) j++;
+        else break;
+      }
+      const wlen = j - i;
+      total += wlen <= 4 ? 1 : Math.ceil(wlen / 4);
+      i = j;
+    } else if (c === 32 || c === 10 || c === 13 || c === 9 || c === 11 || c === 12) {
+      i++;
+    } else if (c >= 128 && /\s/.test(text[i])) {
+      i++;
+    } else {
+      total++;
+      i++;
+    }
   }
   return total;
 }
 
 export function countTokensChar4(text) {
   return Math.ceil((text?.length || 0) / 4);
+}
+
+async function listFilesRecursiveAsync(dir, baseDir = dir) {
+  const entries = await fsp.readdir(dir, { withFileTypes: true });
+  const results = await Promise.all(
+    entries.map(async (entry) => {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        return listFilesRecursiveAsync(full, baseDir);
+      }
+      if (entry.isFile()) {
+        const rel = path.relative(baseDir, full).replace(/\\/g, '/');
+        const content = await fsp.readFile(full, 'utf8');
+        return [{ rel, full, content }];
+      }
+      return [];
+    })
+  );
+  return results.flat().sort((a, b) => a.rel.localeCompare(b.rel));
 }
 
 function listFilesRecursive(dir, baseDir = dir) {
@@ -115,32 +153,40 @@ function tokenizeForBm25(text) {
     .filter((t) => t.length > 1);
 }
 
-function bm25Rank(docs, query, k1 = 1.5, b = 0.75) {
-  if (docs.length === 0) return [];
-  const tokenized = docs.map((d) => ({
-    rel: d.rel,
-    tokens: tokenizeForBm25(`${d.rel} ${d.content}`)
-  }));
-  const avgdl = tokenized.reduce((s, d) => s + d.tokens.length, 0) / tokenized.length || 1;
+function buildBm25Index(docs, tokenCache) {
+  if (docs.length === 0) return { tokenized: [], avgdl: 1, df: new Map(), N: 0 };
+  const tokenized = docs.map((d) => {
+    let entry = tokenCache.get(d);
+    if (!entry) {
+      const tokens = tokenizeForBm25(`${d.rel} ${d.content}`);
+      const tf = new Map();
+      for (const t of tokens) tf.set(t, (tf.get(t) || 0) + 1);
+      entry = { rel: d.rel, len: tokens.length, tf };
+      tokenCache.set(d, entry);
+    }
+    return entry;
+  });
+  const avgdl = tokenized.reduce((s, d) => s + d.len, 0) / tokenized.length || 1;
   const df = new Map();
   for (const d of tokenized) {
-    const uniq = new Set(d.tokens);
-    for (const t of uniq) df.set(t, (df.get(t) || 0) + 1);
+    for (const t of d.tf.keys()) df.set(t, (df.get(t) || 0) + 1);
   }
-  const qTokens = tokenizeForBm25(query);
-  const N = tokenized.length;
+  return { tokenized, avgdl, df, N: tokenized.length };
+}
 
+function bm25RankIndexed(index, query, k1 = 1.5, b = 0.75) {
+  if (index.N === 0) return [];
+  const qTokens = tokenizeForBm25(query);
+  const { tokenized, avgdl, df, N } = index;
   return tokenized
     .map((d) => {
-      const tf = new Map();
-      for (const t of d.tokens) tf.set(t, (tf.get(t) || 0) + 1);
       let score = 0;
       for (const qt of qTokens) {
-        const freq = tf.get(qt) || 0;
+        const freq = d.tf.get(qt) || 0;
         if (freq === 0) continue;
         const nq = df.get(qt) || 0;
         const idf = Math.log(1 + (N - nq + 0.5) / (nq + 0.5));
-        const denom = freq + k1 * (1 - b + b * (d.tokens.length / avgdl));
+        const denom = freq + k1 * (1 - b + b * (d.len / avgdl));
         score += idf * ((freq * (k1 + 1)) / denom);
       }
       return { rel: d.rel, score };
@@ -148,8 +194,8 @@ function bm25Rank(docs, query, k1 = 1.5, b = 0.75) {
     .sort((a, b) => b.score - a.score || a.rel.localeCompare(b.rel));
 }
 
-function evalRetrieval(docs, groundTruth, query, k = 3) {
-  const ranked = bm25Rank(docs, query).slice(0, k).map((r) => r.rel);
+function evalRetrievalIndexed(index, groundTruth, query, k = 3) {
+  const ranked = bm25RankIndexed(index, query).slice(0, k).map((r) => r.rel);
   const hits = groundTruth.filter((g) => ranked.includes(g)).length;
   return {
     topK: ranked,
@@ -159,11 +205,9 @@ function evalRetrieval(docs, groundTruth, query, k = 3) {
   };
 }
 
-export function runExp1() {
+function computeExp1FromFiles(microFiles, cohesiveFiles) {
   const microDir = path.join(ROOT, 'webapp-micro');
   const cohesiveDir = path.join(ROOT, 'webapp-cohesive');
-  const microFiles = listFilesRecursive(microDir);
-  const cohesiveFiles = listFilesRecursive(cohesiveDir);
 
   const summarizeFiles = (files) => files.map((f) => ({
     rel: f.rel,
@@ -310,6 +354,7 @@ export function runExp1() {
     }
   ];
 
+  const tokenCache = new Map();
   const ragMicroLocal = [];
   const ragCohesiveLocal = [];
   const ragContractAugmented = [];
@@ -326,9 +371,9 @@ export function runExp1() {
       (f) => f.rel === 'GLOBAL_RULES.md' || augmentedFolders.has(f.rel.split('/')[0])
     );
 
-    ragMicroLocal.push({ id: q.id, type: q.type, ...evalRetrieval(microLocalPool, q.microGt, q.query, 3) });
-    ragCohesiveLocal.push({ id: q.id, type: q.type, ...evalRetrieval(cohesiveLocalPool, q.cohesiveGt, q.query, 3) });
-    ragContractAugmented.push({ id: q.id, type: q.type, ...evalRetrieval(augmentedPool, q.microGt, q.query, 3) });
+    ragMicroLocal.push({ id: q.id, type: q.type, ...evalRetrievalIndexed(buildBm25Index(microLocalPool, tokenCache), q.microGt, q.query, 3) });
+    ragCohesiveLocal.push({ id: q.id, type: q.type, ...evalRetrievalIndexed(buildBm25Index(cohesiveLocalPool, tokenCache), q.cohesiveGt, q.query, 3) });
+    ragContractAugmented.push({ id: q.id, type: q.type, ...evalRetrievalIndexed(buildBm25Index(augmentedPool, tokenCache), q.microGt, q.query, 3) });
   }
 
   const avg = (arr, field) => Number((arr.reduce((s, x) => s + x[field], 0) / arr.length).toFixed(3));
@@ -371,6 +416,20 @@ export function runExp1() {
   };
 }
 
+export function runExp1() {
+  const microFiles = listFilesRecursive(path.join(ROOT, 'webapp-micro'));
+  const cohesiveFiles = listFilesRecursive(path.join(ROOT, 'webapp-cohesive'));
+  return computeExp1FromFiles(microFiles, cohesiveFiles);
+}
+
+export async function runExp1Async() {
+  const [microFiles, cohesiveFiles] = await Promise.all([
+    listFilesRecursiveAsync(path.join(ROOT, 'webapp-micro')),
+    listFilesRecursiveAsync(path.join(ROOT, 'webapp-cohesive')),
+  ]);
+  return computeExp1FromFiles(microFiles, cohesiveFiles);
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  console.log(JSON.stringify(runExp1(), null, 2));
+  console.log(JSON.stringify(await runExp1Async(), null, 2));
 }

@@ -19,12 +19,17 @@ Reproducible empirical benchmark suite (pure Node.js v24 built-ins, zero externa
 - `experiments/exp1-codebase-metrics.mjs`: Measures exact tokens (BPE-like regex + `chars/4`), static `import` graph, DAG depth, and BM25 Scoped RAG (`Recall@3`, `Precision@3`) on 12 real queries.
 - `experiments/exp2-fault-injection.mjs`: Executes 6 real cross-module integration faults (`F1..F6`) to measure local unit pass, integration fail, silent failures, changelog sufficiency, and `contracts/contracts.mjs` catch rate.
 - `experiments/exp3-scale-and-granularity.mjs`: Calibrated model using Exp1 & Exp2 measurements to sweep scale `N in {4, 8, 16, 32, 64}`, folder granularity (64 fixed files), and parameter sensitivity.
-- `run-all.mjs`: Runs tests and all experiments, validates sanity checks, and writes `results/report.json`, `results/summary.md`, and `results/hybrid-3agent-summary.md`.
+- `experiments/exp4-hybrid-3agent-test.mjs`: Evaluates cohesive hybrid modules + contracts across fair file counts, churn stress, and narrow DAG caps.
+- `experiments/exp5-router-portfolio-eval.mjs`: Runs the 12-scenario portfolio A/B evaluation directly against `tools/route-hybrid-workflow.mjs` and `tools/validate-handoff.mjs`, plus an E2E Git worktree safety-gate dry run.
+- `bench-workflow-speed.mjs`: Interleaved A/B CLI speed benchmark runner (pure Node.js, zero dependencies).
+- `run-all.mjs`: Runs tests and Exp1–Exp4, validates sanity checks, and writes `results/report.json`, `results/summary.md`, and `results/hybrid-3agent-summary.md`.
 
 ## How to Run
 
 ```bash
 node --test tests/webapp.test.mjs && node run-all.mjs
+node experiments/exp5-router-portfolio-eval.mjs
+node bench-workflow-speed.mjs --runs 5
 ```
 
 ## Methodological Limits

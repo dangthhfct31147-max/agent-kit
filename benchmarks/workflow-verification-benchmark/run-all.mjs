@@ -1,12 +1,17 @@
+if (!process.env.UV_THREADPOOL_SIZE) {
+  process.env.UV_THREADPOOL_SIZE = '16';
+}
+
 import fs from 'node:fs';
+import fsp from 'node:fs/promises';
 import path from 'node:path';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { runExp1 } from './experiments/exp1-codebase-metrics.mjs';
+import { runExp1Async } from './experiments/exp1-codebase-metrics.mjs';
 import { runExp2 } from './experiments/exp2-fault-injection.mjs';
 import { runExp3 } from './experiments/exp3-scale-and-granularity.mjs';
-import { runExp4 } from './experiments/exp4-hybrid-3agent-test.mjs';
+import { runExp4Async } from './experiments/exp4-hybrid-3agent-test.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const RESULTS_DIR = path.join(__dirname, 'results');
@@ -173,15 +178,30 @@ function formatHybridSummaryMd(report) {
   return lines.join('\n') + '\n';
 }
 
-function main() {
-  execFileSync(process.execPath, ['--test', path.join(__dirname, 'tests', 'webapp.test.mjs')], {
-    stdio: 'inherit'
+function runTestsAsync() {
+  return new Promise((resolve, reject) => {
+    const child = spawn(
+      process.execPath,
+      ['--test', path.join(__dirname, 'tests', 'webapp.test.mjs')],
+      { stdio: 'inherit' }
+    );
+    child.on('error', reject);
+    child.on('close', (code) => {
+      if (code === 0) resolve();
+      else reject(new Error(`webapp.test.mjs failed with exit code ${code}`));
+    });
   });
+}
 
-  const exp1 = runExp1();
+async function main() {
+  const testPromise = runTestsAsync();
+
+  const exp1 = await runExp1Async();
   const exp2 = runExp2();
   const exp3 = runExp3(exp1, exp2);
-  const exp4 = runExp4(exp1, exp2);
+  const exp4 = await runExp4Async(exp1, exp2);
+
+  await testPromise;
 
   // Sanity checks
   assert.equal(exp2.totalFaults, 6, 'Expected exactly 6 fault injection cases');
@@ -199,15 +219,17 @@ function main() {
   };
   assertNoNaN(report);
 
-  fs.mkdirSync(RESULTS_DIR, { recursive: true });
+  await fsp.mkdir(RESULTS_DIR, { recursive: true });
   const jsonPath = path.join(RESULTS_DIR, 'report.json');
   const mdPath = path.join(RESULTS_DIR, 'summary.md');
   const hybridMdPath = path.join(RESULTS_DIR, 'hybrid-3agent-summary.md');
-  fs.writeFileSync(jsonPath, JSON.stringify(report, null, 2) + '\n', 'utf8');
-  fs.writeFileSync(mdPath, formatSummaryMd(report), 'utf8');
-  fs.writeFileSync(hybridMdPath, formatHybridSummaryMd(report), 'utf8');
+  await Promise.all([
+    fsp.writeFile(jsonPath, JSON.stringify(report, null, 2) + '\n', 'utf8'),
+    fsp.writeFile(mdPath, formatSummaryMd(report), 'utf8'),
+    fsp.writeFile(hybridMdPath, formatHybridSummaryMd(report), 'utf8'),
+  ]);
 
   console.log(`\nBenchmark complete.\n- JSON: ${jsonPath}\n- Summary: ${mdPath}\n- Hybrid 3-Agent Summary: ${hybridMdPath}`);
 }
 
-main();
+await main();

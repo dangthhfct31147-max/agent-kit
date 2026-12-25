@@ -1,30 +1,34 @@
 # Contributing Guide
 
-This document describes the contribution workflow and required checks for submitting changes to `agent-kit` (`optimizing-agentic-coding`).
+This document describes the contribution workflow and required checks for submitting changes to `agent-kit`.
 
 ## Workflow
 
 1. Fork the repository or create a dedicated branch from `main`.
-2. Keep changes scoped to the task. Leave historical measurements in `runs/`, `reports/`, `benchmarks/`, and `snapshots/` unchanged unless explicitly updating them.
-3. Run the required local checks listed below before committing.
-4. Open a Pull Request summarizing the goal, touched files, and verification output.
+2. Keep changes scoped to the task. Leave benchmark fixtures under `benchmarks/workflow-verification-benchmark/webapp-*` unchanged so published token and BM25 measurements remain reproducible.
+3. Keep all tools and templates **zero-dependency** (Node.js v24+ built-ins only).
+4. Run the required local checks below before opening a Pull Request.
 
 ## Required Checks Before Opening a PR
 
 ```bash
-# 1. Run the empirical benchmark test suite
-cd benchmarks/workflow-verification-benchmark && node --test tests/webapp.test.mjs
+# 1. Validate SVG assets
+python3 -c "import xml.etree.ElementTree as ET; ET.parse('assets/hero-banner.svg'); ET.parse('assets/social-preview.svg')"
 
-# 2. Smoke check snapshot CLI tools
-node snapshots/agent-tooling-2026-12-24/tools/agent-ops.mjs --help
-node snapshots/agent-tooling-2026-12-24/tools/codex-regression/check.mjs --list > /dev/null
+# 2. Run tool parity & harness tests
+node --test tools/workflow-perf.test.mjs
+node --test templates/project-harness/scripts/*.test.mjs
 
-# 3. Validate SVG banner XML
-python3 -c "import xml.etree.ElementTree as ET; ET.parse('assets/hero-banner.svg')"
+# 3. Run empirical benchmark suite
+cd benchmarks/workflow-verification-benchmark && node --test tests/webapp.test.mjs && node experiments/exp5-router-portfolio-eval.mjs
+
+# 4. Smoke check CLI tools
+node tools/agent-ops.mjs --help
+node tools/validate-handoff.mjs --help
+node tools/codex-regression/check.mjs --list > /dev/null
 ```
 
 ## Data and Security Rules
 
-- Do not commit API keys, tokens, private keys, `.env` files, or private paths containing secrets.
-- Any new run or report registered in `manifest.json` must be exported via `node scripts/export-runs.mjs` so secret redaction (`[REDACTED]`) runs automatically.
+- Do not commit API keys, tokens, private keys, `.env` files, or hardcoded personal paths.
 - Keep `LF` line endings and `UTF-8` encoding per `.gitattributes` and `.editorconfig`.

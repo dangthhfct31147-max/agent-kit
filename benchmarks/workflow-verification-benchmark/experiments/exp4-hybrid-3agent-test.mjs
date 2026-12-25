@@ -1,7 +1,8 @@
 import fs from 'node:fs';
+import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { countTokensBpeLike, runExp1 } from './exp1-codebase-metrics.mjs';
+import { countTokensBpeLike, runExp1, runExp1Async } from './exp1-codebase-metrics.mjs';
 import { runExp2 } from './exp2-fault-injection.mjs';
 import {
   assertCartEvent,
@@ -17,6 +18,25 @@ import { DOM_IDS, Z_INDEX } from '../webapp-hybrid/01-auth-and-tokens/tokens.mjs
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const HYBRID_DIR = path.join(ROOT, 'webapp-hybrid');
+
+async function listFilesRecursiveAsync(dir, baseDir = dir) {
+  const entries = await fsp.readdir(dir, { withFileTypes: true });
+  const results = await Promise.all(
+    entries.map(async (entry) => {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) return listFilesRecursiveAsync(full, baseDir);
+      if (entry.isFile()) {
+        return [{
+          rel: path.relative(baseDir, full).replace(/\\/g, '/'),
+          full,
+          content: await fsp.readFile(full, 'utf8')
+        }];
+      }
+      return [];
+    })
+  );
+  return results.flat().sort((a, b) => a.rel.localeCompare(b.rel));
+}
 
 function listFilesRecursive(dir, baseDir = dir) {
   const entries = fs.readdirSync(dir, { withFileTypes: true });
@@ -56,36 +76,45 @@ function tokenizeForBm25(text) {
     .filter((t) => t.length > 1);
 }
 
-function bm25Rank(docs, query, k1 = 1.5, b = 0.75) {
-  if (docs.length === 0) return [];
-  const tokenized = docs.map((d) => ({ rel: d.rel, tokens: tokenizeForBm25(`${d.rel} ${d.content}`) }));
-  const avgdl = tokenized.reduce((s, d) => s + d.tokens.length, 0) / tokenized.length || 1;
-  const df = new Map();
-  for (const d of tokenized) {
-    for (const t of new Set(d.tokens)) df.set(t, (df.get(t) || 0) + 1);
-  }
-  const qTokens = tokenizeForBm25(query);
-  const N = tokenized.length;
-  return tokenized
-    .map((d) => {
+function buildBm25Index(docs, tokenCache) {
+  if (docs.length === 0) return { tokenized: [], avgdl: 1, df: new Map(), N: 0 };
+  const tokenized = docs.map((d) => {
+    let entry = tokenCache.get(d);
+    if (!entry) {
+      const tokens = tokenizeForBm25(`${d.rel} ${d.content}`);
       const tf = new Map();
-      for (const t of d.tokens) tf.set(t, (tf.get(t) || 0) + 1);
+      for (const t of tokens) tf.set(t, (tf.get(t) || 0) + 1);
+      entry = { rel: d.rel, len: tokens.length, tf };
+      tokenCache.set(d, entry);
+    }
+    return entry;
+  });
+  const avgdl = tokenized.reduce((s, d) => s + d.len, 0) / tokenized.length || 1;
+  const df = new Map();
+  for (const d of tokenized) for (const t of d.tf.keys()) df.set(t, (df.get(t) || 0) + 1);
+  return { tokenized, avgdl, df, N: tokenized.length };
+}
+
+function evalRetrievalIndexed(index, groundTruth, query, k = 3, k1 = 1.5, b = 0.75) {
+  if (index.N === 0) return { topK: [], hits: 0, recall: groundTruth.length ? 0 : 1, precision: 0 };
+  const qTokens = tokenizeForBm25(query);
+  const { tokenized, avgdl, df, N } = index;
+  const ranked = tokenized
+    .map((d) => {
       let score = 0;
       for (const qt of qTokens) {
-        const freq = tf.get(qt) || 0;
+        const freq = d.tf.get(qt) || 0;
         if (freq === 0) continue;
         const nq = df.get(qt) || 0;
         const idf = Math.log(1 + (N - nq + 0.5) / (nq + 0.5));
-        const denom = freq + k1 * (1 - b + b * (d.tokens.length / avgdl));
+        const denom = freq + k1 * (1 - b + b * (d.len / avgdl));
         score += idf * ((freq * (k1 + 1)) / denom);
       }
       return { rel: d.rel, score };
     })
-    .sort((a, b) => b.score - a.score || a.rel.localeCompare(b.rel));
-}
-
-function evalRetrieval(docs, groundTruth, query, k = 3) {
-  const ranked = bm25Rank(docs, query).slice(0, k).map((r) => r.rel);
+    .sort((a, b) => b.score - a.score || a.rel.localeCompare(b.rel))
+    .slice(0, k)
+    .map((r) => r.rel);
   const hits = groundTruth.filter((g) => ranked.includes(g)).length;
   return {
     topK: ranked,
@@ -271,12 +300,8 @@ function simulateFairFileCount(totalFiles, constants, exp2, options = {}) {
   };
 }
 
-export function runExp4(exp1Input, exp2Input) {
-  const exp1 = exp1Input || runExp1();
-  const exp2 = exp2Input || runExp2();
-
+function computeExp4FromFiles(hybridFiles, exp1, exp2) {
   // --- Exp4A: Direct measurement on webapp-hybrid ---
-  const hybridFiles = listFilesRecursive(HYBRID_DIR);
   const hybridModuleFolders = ['01-auth-and-tokens', '02-commerce-core', '03-storefront-ui'];
   const hybridEdges = parseImportEdges(hybridFiles, HYBRID_DIR);
   const hybridModuleEdges = hybridEdges.filter(
@@ -311,11 +336,18 @@ export function runExp4(exp1Input, exp2Input) {
     { id: 'Q12', type: 'cross', folder: '02-commerce-core', query: 'assertOrderTotals appliedCoupons stacking forbidden taxCents', gt: ['02-commerce-core/checkout.mjs', '02-commerce-core/pricing.mjs', 'contracts/contracts.mjs'] }
   ];
 
+  const tokenCache = new Map();
+  const poolIndexCache = new Map();
   const ragRows = queries.map((q) => {
-    const pool = hybridFiles.filter(
-      (f) => f.rel.startsWith(`${q.folder}/`) || f.rel === 'GLOBAL_RULES.md' || f.rel.startsWith('contracts/')
-    );
-    return { id: q.id, type: q.type, ...evalRetrieval(pool, q.gt, q.query, 3) };
+    let idx = poolIndexCache.get(q.folder);
+    if (!idx) {
+      const pool = hybridFiles.filter(
+        (f) => f.rel.startsWith(`${q.folder}/`) || f.rel === 'GLOBAL_RULES.md' || f.rel.startsWith('contracts/')
+      );
+      idx = buildBm25Index(pool, tokenCache);
+      poolIndexCache.set(q.folder, idx);
+    }
+    return { id: q.id, type: q.type, ...evalRetrievalIndexed(idx, q.gt, q.query, 3) };
   });
   const avg = (arr, field) => Number((arr.reduce((s, x) => s + x[field], 0) / arr.length).toFixed(3));
   const hybridRag = {
@@ -444,6 +476,22 @@ export function runExp4(exp1Input, exp2Input) {
   };
 }
 
+export function runExp4(exp1Input, exp2Input) {
+  const exp1 = exp1Input || runExp1();
+  const exp2 = exp2Input || runExp2();
+  const hybridFiles = listFilesRecursive(HYBRID_DIR);
+  return computeExp4FromFiles(hybridFiles, exp1, exp2);
+}
+
+export async function runExp4Async(exp1Input, exp2Input) {
+  const [hybridFiles, exp1] = await Promise.all([
+    listFilesRecursiveAsync(HYBRID_DIR),
+    exp1Input ? Promise.resolve(exp1Input) : runExp1Async(),
+  ]);
+  const exp2 = exp2Input || runExp2();
+  return computeExp4FromFiles(hybridFiles, exp1, exp2);
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  console.log(JSON.stringify(runExp4(), null, 2));
+  console.log(JSON.stringify(await runExp4Async(), null, 2));
 }
