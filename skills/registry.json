@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "skills": [
+    {
+      "name": "agent-kit-router",
+      "path": "skills/agent-kit-router",
+      "description": "Route coding agent work across sequential modules, subagents, or parallel git worktrees by measuring git churn, import DAG width, Tarjan SCC cycles, and contract lock status before editing. Assigns Scout, Builder, and Architect model tiers based on active client availability. Use when planning multi-file changes, deciding whether to parallelize subagents, or choosing model tiers across Codex, Cursor, and Antigravity. Not for single-line edits, diff scope auditing, or receipt verification.",
+      "license": "MIT",
+      "metadata": {
+        "author": "agent-kit",
+        "version": "1.0.0",
+        "source": "https://github.com/dangthhfct31147-max/agent-kit"
+      },
+      "install": "npx skills add https://github.com/dangthhfct31147-max/agent-kit/tree/main/skills/agent-kit-router",
+      "smokeCommand": "node tools/agent-ops.mjs --help",
+      "triggers": {
+        "positive": [
+          "measure git churn and import DAG width to decide whether to parallelize subagents",
+          "assign Scout Builder Architect model tiers across Codex Cursor and Antigravity",
+          "should I use sequential modules or parallel git worktrees for these locked contracts"
+        ],
+        "negative": [
+          "check this pull request diff against 4-Line DoD out of scope globs",
+          "stamp a SHA-256 receipt and enforce N/A instead of 0 for unmeasured metrics",
+          "scan git history for repeated fix commits and 15-line hunk overlap hotspots"
+        ]
+      }
+    },
+    {
+      "name": "agent-kit-scope-guard",
+      "path": "skills/agent-kit-scope-guard",
+      "description": "Audit git diff and changed files against a 4-Line DoD (Scope and Out of scope globs) to catch scope creep, forbidden edits, sensitive side changes in CI workflows or lockfiles, and diffs requiring the fresh-context evaluator gate (>= 10 files). Use when reviewing a pull request diff, verifying changes stay inside stated task boundaries, or checking whether a commit touched unrelated files before merging. Not for choosing parallel subagent routing or verifying benchmark receipts.",
+      "license": "MIT",
+      "metadata": {
+        "author": "agent-kit",
+        "version": "1.0.0",
+        "source": "https://github.com/dangthhfct31147-max/agent-kit"
+      },
+      "install": "npx skills add https://github.com/dangthhfct31147-max/agent-kit/tree/main/skills/agent-kit-scope-guard",
+      "smokeCommand": "node tools/scope-guard.mjs --help",
+      "triggers": {
+        "positive": [
+          "audit git diff against my 4-Line DoD scope and out of scope globs to catch scope creep",
+          "check whether this pull request touched unrelated files or sensitive CI workflows",
+          "verify changed files stay inside task boundaries before merging"
+        ],
+        "negative": [
+          "compute import DAG width and Tarjan SCC cycles to assign model tiers",
+          "validate .agent-handoff.md for leaked secrets and machine paths",
+          "grade verification claims on the M1-M4 evidence ladder with receipts"
+        ]
+      }
+    },
+    {
+      "name": "agent-kit-evidence-check",
+      "path": "skills/agent-kit-evidence-check",
+      "description": "Grade engineering verification claims on the M1-M4 evidence ladder (diff, tests, live target, before/after metric) and verify stamped numeric receipts with SHA-256 staleness expiry, exact file/log quotes, safe arithmetic checks, and strict N/A-never-0 enforcement for unmeasured metrics. Use when reporting bug-fix verification, benchmark gains, test counts, or production live checks where mocks must cap at M2 and stale numbers must be rejected. Not for detecting git commit retry loops or packaging handoff checkpoints.",
+      "license": "MIT",
+      "metadata": {
+        "author": "agent-kit",
+        "version": "1.0.0",
+        "source": "https://github.com/dangthhfct31147-max/agent-kit"
+      },
+      "install": "npx skills add https://github.com/dangthhfct31147-max/agent-kit/tree/main/skills/agent-kit-evidence-check",
+      "smokeCommand": "node tools/codex-regression/check.mjs --list",
+      "triggers": {
+        "positive": [
+          "grade bug-fix verification claims on the M1-M4 evidence ladder where mocks cap at M2",
+          "verify stamped numeric receipts with SHA-256 staleness expiry and exact file quotes",
+          "enforce strict N/A never 0 for unmeasured benchmark gains and test counts"
+        ],
+        "negative": [
+          "detect repeated fix or revert commits on the same 15-line hunk region",
+          "switch AI coding clients and validate .agent-handoff.md cold-start commands",
+          "audit git diff for forbidden edits outside my 4-Line DoD"
+        ]
+      }
+    },
+    {
+      "name": "agent-kit-loop-breaker",
+      "path": "skills/agent-kit-loop-breaker",
+      "description": "Scan local git history for repeated fix or revert commits and 15-line hunk-overlap hotspots, then classify each failure cluster as agent_regression (emitting a regression and control test stub) or human_collaboration_needed (stopping blind retries to request missing inputs, taste, or rules). Use when a bug keeps coming back, an agent is stuck in repeated retry revisions, or git history shows churn on the same code region. Not for checking 4-Line DoD diff scope or validating M1-M4 receipts.",
+      "license": "MIT",
+      "metadata": {
+        "author": "agent-kit",
+        "version": "1.0.0",
+        "source": "https://github.com/dangthhfct31147-max/agent-kit"
+      },
+      "install": "npx skills add https://github.com/dangthhfct31147-max/agent-kit/tree/main/skills/agent-kit-loop-breaker",
+      "smokeCommand": "node tools/agent-ops.mjs loop --help",
+      "triggers": {
+        "positive": [
+          "scan local git history for repeated fix or revert commits and hunk-overlap hotspots",
+          "stop blind retries when a bug keeps coming back and classify agent_regression vs human_collaboration_needed",
+          "emit a regression and control test stub for a failure cluster stuck in repeated revisions"
+        ],
+        "negative": [
+          "measure import DAG width to decide whether to parallelize subagents",
+          "check changed files against scope globs in a pull request diff",
+          "stamp a file receipt with SHA-256 hash and exact quote"
+        ]
+      }
+    },
+    {
+      "name": "agent-kit-handoff",
+      "path": "skills/agent-kit-handoff",
+      "description": "Validate and resolve client-agnostic .agent-handoff.md checkpoints across Codex, Cursor, and Antigravity using role and fallback chains. Detects leaked secrets, hardcoded personal or machine paths, missing parallel worktree locks, missing runnable cold-start commands, and unresolved template placeholders. Use when pausing a session, switching AI coding clients on quota limits, or verifying another agent can cold-start cleanly from a handoff file. Not for scanning git hunk retry loops or calculating DAG routing.",
+      "license": "MIT",
+      "metadata": {
+        "author": "agent-kit",
+        "version": "1.0.0",
+        "source": "https://github.com/dangthhfct31147-max/agent-kit"
+      },
+      "install": "npx skills add https://github.com/dangthhfct31147-max/agent-kit/tree/main/skills/agent-kit-handoff",
+      "smokeCommand": "node tools/validate-handoff.mjs --help",
+      "triggers": {
+        "positive": [
+          "validate .agent-handoff.md checkpoint for leaked secrets and hardcoded machine paths",
+          "switch AI coding clients on quota limits using role and fallback chains",
+          "verify another agent can cold-start cleanly with runnable commands and no template placeholders"
+        ],
+        "negative": [
+          "grade verification claims on the M1-M4 evidence ladder with receipts",
+          "audit git diff against 4-Line DoD scope globs to catch scope creep",
+          "scan git history for repeated fix commits and hunk-overlap hotspots"
+        ]
+      }
+    }
+  ]
+}

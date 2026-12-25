@@ -68,6 +68,9 @@ From [`benchmarks/workflow-verification-benchmark/results/router-portfolio-eval.
   - `M2`: unit, integration, or contract tests PASS (mocks cap at M2).
   - `M3`: verified live on the actual target runtime/environment.
   - `M4`: before/after measurement under identical conditions (`sameConditions: true`, `representative: true`).
+  - Optional `receipts` (`file`, `cmd`, `calc`, `na`) verify verbatim quotes, expire stale `sha256`/`mtimeMs` proofs, and enforce `N/A` (never `0`) for unmeasured metrics.
+- **Automated 4-Line DoD scope guard (`tools/scope-guard.mjs`):** checks changed files against `Scope` / `Out of scope` globs, flags sensitive side changes, and surfaces `evaluatorGateRequired` at `>= 10` changed files.
+- **4-tier skill & manifest gate (`tools/eval-skills.mjs`):** enforces code-backed `SKILL.md` lint, security scan, BM25 trigger/collision eval, and read-only CLI smoke checks across `skills/` and marketplace manifests.
 - **Fresh-Context Read-Only Evaluator (fail-closed):** for `>= 10` files, UI changes, or releases, isolate a read-only reviewer in a clean context that defaults to `FAIL` when concrete evidence is missing.
 - **Closed failure loop (`tools/auto-regression-loop.mjs`):** detects repeated `fix`/`revert` commits (`>= 2`), Git hunk-overlap hotspots (`>= 3` commits in the same 15-line region), and repeated user revisions (`> 2`), separating `agent_regression` (emits repro + control test stubs) from `human_collaboration_needed` (stops blind retries and asks for missing taste/context/inputs).
 - **Fail-closed project harness (`templates/project-harness/`):** enforces `passes: false` defaults, `verificationCmd` tamper protection, `main`-branch lock, and a 3-strike circuit breaker.

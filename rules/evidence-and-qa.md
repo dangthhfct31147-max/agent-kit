@@ -17,7 +17,10 @@ Run:
 ```bash
 node tools/codex-regression/check.mjs --list
 echo '{"cases":[...]}' | node tools/codex-regression/check.mjs
+node tools/codex-regression/check.mjs --stamp path/to/file --quote "exact text" --id r1 --value "val"
 ```
+
+Optional `receipts` (`kind`: `file`, `cmd`, `calc`, `na`) verify verbatim quotes, expire stale `sha256`/`mtimeMs` proofs (`STALE_RECEIPT`), validate pure arithmetic formulas, and enforce `N/A` (never `0`) for unmeasured metrics (`UNMEASURED_ZERO_FORBIDDEN`).
 
 ## Closing Repeated Failure Loops (`tools/auto-regression-loop.mjs`)
 

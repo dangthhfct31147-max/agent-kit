@@ -15,15 +15,20 @@ This document describes the contribution workflow and required checks for submit
 # 1. Validate SVG assets
 python3 -c "import xml.etree.ElementTree as ET; ET.parse('assets/hero-banner.svg'); ET.parse('assets/social-preview.svg')"
 
-# 2. Run tool parity & harness tests
+# 2. Run tool parity, enhancement & harness tests
 node --test tools/workflow-perf.test.mjs
+node --test tools/enhancements.test.mjs
 node --test templates/project-harness/scripts/*.test.mjs
 
-# 3. Run empirical benchmark suite
+# 3. Run 4-tier skill & marketplace eval gate
+node tools/eval-skills.mjs
+
+# 4. Run empirical benchmark suite
 cd benchmarks/workflow-verification-benchmark && node --test tests/webapp.test.mjs && node experiments/exp5-router-portfolio-eval.mjs
 
-# 4. Smoke check CLI tools
+# 5. Smoke check CLI tools
 node tools/agent-ops.mjs --help
+node tools/scope-guard.mjs --help
 node tools/validate-handoff.mjs --help
 node tools/codex-regression/check.mjs --list > /dev/null
 ```

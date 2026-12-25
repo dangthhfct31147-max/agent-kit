@@ -15,20 +15,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js 24
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '24'
 
       - name: Validate SVG assets
         run: python3 -c "import xml.etree.ElementTree as ET; ET.parse('assets/hero-banner.svg'); ET.parse('assets/social-preview.svg'); print('SVG_OK')"
 
-      - name: Run tool parity & harness tests
+      - name: Run tool parity, enhancement & harness tests
         run: |
           node --test tools/workflow-perf.test.mjs
+          node --test tools/enhancements.test.mjs
           node --test templates/project-harness/scripts/*.test.mjs
+
+      - name: Run 4-tier skill & marketplace eval gate
+        run: node tools/eval-skills.mjs
 
       - name: Run benchmark tests & portfolio eval
         working-directory: benchmarks/workflow-verification-benchmark
@@ -39,6 +43,7 @@ jobs:
       - name: Smoke check CLI tools
         run: |
           node tools/agent-ops.mjs --help
+          node tools/scope-guard.mjs --help
           node tools/validate-handoff.mjs --help
           node tools/codex-regression/check.mjs --list > /dev/null
 

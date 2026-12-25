@@ -30,6 +30,21 @@ See [case conditions](catalog.mjs) and sample scenarios. Pick relevant cases bef
 
 Set `target` from the request and never lower it after a failure. Mock runs use `kind: "mock"` and cap at M2. Record `pass: false` when run and failed; omit fields when not run. Any mandatory failure blocks the group.
 
+## Receipt Verification, Staleness Expiry & `N/A` Rule
+
+Payloads may optionally include `receipts` (top-level `payload.receipts` and/or per-case `case.evidence.receipts`) so reported numbers and claims point to verifiable, fresh evidence:
+
+- `kind: "file"`: requires `path` and exact verbatim `quote`. Optional `sha256` and `mtimeMs` expire the receipt (`STALE_RECEIPT`) whenever the source file changes.
+- `kind: "cmd"`: requires `command`, `logPath`, and exact verbatim `quote` inside `logPath` (plus optional `sha256` freshness check).
+- `kind: "calc"`: requires a pure arithmetic `formula` (`+`, `-`, `*`, `/`, parentheses — no `eval`), non-empty `inputs` receipt IDs, and matching numeric `value`.
+- `kind: "na"`: requires `reason` and enforces `value: "N/A"`. Reporting `0` for an unmeasured/not-run/crashed metric fails with `UNMEASURED_ZERO_FORBIDDEN`.
+
+Generate a stamped file receipt directly:
+
+```bash
+node tools/codex-regression/check.mjs --stamp README.md --quote "0 Dependencies" --id r1 --value "0"
+```
+
 ## Commands
 
 Run from PowerShell or bash using the repo-relative path:

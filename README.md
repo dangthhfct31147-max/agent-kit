@@ -22,7 +22,23 @@
 
 ---
 
-**`agent-kit`** is a **zero-dependency Node.js v24+ toolkit, rule set, project harness, and empirical benchmark suite** for developers running AI coding agents across **Codex**, **Cursor**, and **Antigravity**. It replaces ad-hoc prompting with deterministic engineering guardrails that work identically on Linux, WSL, and Windows.
+**`agent-kit`** is a **zero-dependency Node.js v24+ toolkit, rule set, skill pack, project harness, and empirical benchmark suite** for developers running AI coding agents across **Codex**, **Cursor**, **Claude Code**, and **Antigravity**. It replaces ad-hoc prompting with deterministic engineering guardrails that work identically on Linux, WSL, and Windows.
+
+## Run One Now (30 Seconds)
+
+Install a skill directly into Claude Code, Codex, Cursor, or Antigravity:
+
+```bash
+npx skills add https://github.com/dangthhfct31147-max/agent-kit/tree/main/skills/agent-kit-router
+```
+
+Or run the zero-dep CLI straight on this repo:
+
+```bash
+node tools/agent-ops.mjs route --repo .
+node tools/agent-ops.mjs scope --repo . --scope "tools/**" --out-of-scope "benchmarks/**/webapp-*"
+node tools/eval-skills.mjs
+```
 
 ## Why `agent-kit`?
 
@@ -63,8 +79,10 @@ node tools/agent-ops.mjs handoff .agent-handoff.md --resolve-for cursor
 |---|---|---|
 | `status` | Aggregate live state from `feature_list.json`, `task_plan.md`, `.agent-handoff.md`, and Git | Read-only |
 | `route` | Measure `gitChurn`, DAG, and contract tests; recommend `hybrid-seq` / `subagent` / `worktree` + model tiers | Read-only |
-| `handoff` | Validate `.agent-handoff.md` (schema, secrets, parallel locks, role + `fallback`) | Read-only |
+| `scope` | Audit changed files against 4-Line DoD `Scope` / `Out of scope` globs and sensitive side changes | Read-only |
+| `handoff` | Validate `.agent-handoff.md` (schema, secrets, machine paths, cold-start commands, parallel locks, role + `fallback`) | Read-only |
 | `loop` | Scan repeated commits & hunk-overlap; draft regression test stubs or request human input | Read-only |
+| `eval-skills` | Run 4-tier skill gate (structural lint, security scan, BM25 trigger/collision eval, smoke checks) | Read-only |
 | `rollback` | Inspect or restore a backup containing `restore.mjs` | Dry-check (`--apply` confirms) |
 | `profile` | View or switch Cursor MCP profiles (`coding`, `ui`, `deploy`, `full`) | Dry-run (`--apply` confirms) |
 | `sync-telemetry` | Sync anonymized session metrics into `.agent-telemetry.jsonl` | Writes telemetry |
@@ -99,10 +117,15 @@ Copy [`rules/AGENTS.core.template.md`](rules/AGENTS.core.template.md) (`< 2,500 
 # List all 24 verification catalog cases
 node tools/codex-regression/check.mjs --list
 
+# Stamp a fresh SHA-256 file receipt before citing a number
+node tools/codex-regression/check.mjs --stamp README.md --quote "0 Dependencies" --id r1 --value "0"
+
 # Mock live verification caps at M2 and exits 1
 echo '{"cases":[{"id":"media","target":3,"facts":{"playedMs":3000,"seek":true},"evidence":{"change":"diff video","test":{"pass":true,"ref":"fixture media"},"live":{"kind":"mock","pass":true,"ref":"simulator"}}}]}' \
   | node tools/codex-regression/check.mjs
 ```
+
+Optional `receipts` (`file`, `cmd`, `calc`, `na`) verify verbatim quotes, expire stale `sha256`/`mtimeMs` proofs, evaluate pure arithmetic formulas safely, and enforce `N/A` (never `0`) for unmeasured values.
 
 ### 5. Start Non-Trivial Tasks with a 4-Line DoD
 
@@ -166,8 +189,11 @@ Interleaved A/B benchmarks (`N=5`, median, Node v24.22.3) using pure Node.js loo
 
 ```text
 agent-kit/
+├── .agents/plugins/marketplace.json       # Cross-agent plugin marketplace manifest
+├── .claude-plugin/marketplace.json        # Claude Code plugin marketplace manifest
+├── .cursor-plugin/marketplace.json        # Cursor plugin marketplace manifest
 ├── assets/
-│   ├── hero-banner.svg                    # README vector banner
+│   ├── hero-banner.svg                    # Adaptive Light/Dark README vector banner
 │   └── social-preview.svg                 # GitHub social preview SVG
 ├── docs/
 │   └── PLAYBOOK.md                        # Field guide (context, routing, M1–M4, anti-patterns)
@@ -176,14 +202,25 @@ agent-kit/
 │   ├── hybrid-routing-and-handoff.md      # Routing, worktree locks & handoff rules
 │   ├── coding-and-python.md               # Engineering, API, Python venv & diff hygiene
 │   └── evidence-and-qa.md                 # M1–M4 ladder, loop closure & evaluator gate
+├── skills/
+│   ├── README.md                          # Install guide & skill quality bar
+│   ├── registry.json                      # Machine-readable catalog + trigger evals
+│   ├── agent-kit-router/SKILL.md          # Contract-first router skill
+│   ├── agent-kit-scope-guard/SKILL.md     # 4-Line DoD diff & scope guard skill
+│   ├── agent-kit-evidence-check/SKILL.md  # M1–M4 receipts & N/A enforcement skill
+│   ├── agent-kit-loop-breaker/SKILL.md    # Git fix/hunk loop-breaker skill
+│   └── agent-kit-handoff/SKILL.md         # Cold-start handoff validator skill
 ├── tools/
 │   ├── agent-ops.mjs                      # Single-entrypoint CLI dispatcher
 │   ├── route-hybrid-workflow.mjs          # Self-measuring Git/DAG/contract/telemetry router
+│   ├── scope-guard.mjs                    # Deterministic 4-Line DoD diff & scope guard
 │   ├── auto-regression-loop.mjs           # Repeated-fix / hunk-overlap loop detector
 │   ├── validate-handoff.mjs               # Client-agnostic .agent-handoff.md validator
+│   ├── eval-skills.mjs                    # 4-tier skill lint, security, trigger & smoke gate
 │   ├── telemetry-store.mjs                # Cross-OS anonymized telemetry store
 │   ├── fast-git.mjs                       # Pure Node.js loose-Git accelerator (SHA-1/SHA-256)
 │   ├── workflow-perf.test.mjs             # Parity & regression test suite
+│   ├── enhancements.test.mjs              # Receipts, scope-guard, cold-start & skills tests
 │   └── codex-regression/                  # 24-case M1–M4 verification catalog & scorer
 ├── templates/
 │   └── project-harness/                   # Fail-closed feature list, init, sensor & Ralph loop

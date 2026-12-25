@@ -1,0 +1,39 @@
+{
+  "name": "agent-kit",
+  "owner": {
+    "name": "agent-kit",
+    "url": "https://github.com/dangthhfct31147-max/agent-kit"
+  },
+  "metadata": {
+    "description": "Zero-dependency contract-first routing, scope-guard, M1-M4 evidence receipts, loop-breaker, and cold-start handoff skills for AI coding agents."
+  },
+  "plugins": [
+    {
+      "name": "agent-kit-skills",
+      "source": "./skills",
+      "description": "Code-backed skills powered by zero-dependency Node.js v24+ CLIs for routing, DoD scope guarding, M1-M4 receipt verification, loop breaking, and handoff validation.",
+      "homepage": "https://github.com/dangthhfct31147-max/agent-kit/tree/main/skills",
+      "repository": "https://github.com/dangthhfct31147-max/agent-kit",
+      "license": "MIT",
+      "category": "productivity",
+      "keywords": [
+        "agent-kit",
+        "agent-skills",
+        "routing",
+        "scope-guard",
+        "m1-m4",
+        "receipts",
+        "handoff",
+        "loop-breaker"
+      ],
+      "strict": false,
+      "skills": [
+        "./agent-kit-router",
+        "./agent-kit-scope-guard",
+        "./agent-kit-evidence-check",
+        "./agent-kit-loop-breaker",
+        "./agent-kit-handoff"
+      ]
+    }
+  ]
+}

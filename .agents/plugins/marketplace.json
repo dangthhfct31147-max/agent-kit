@@ -1,0 +1,17 @@
+{
+  "name": "agent-kit",
+  "owner": {
+    "name": "agent-kit",
+    "url": "https://github.com/dangthhfct31147-max/agent-kit"
+  },
+  "plugins": [
+    {
+      "name": "agent-kit-skills",
+      "source": "./skills",
+      "description": "Zero-dependency Node.js v24+ skills for contract-first routing, 4-Line DoD scope guarding, M1-M4 evidence receipts, loop breaking, and cold-start handoff validation.",
+      "homepage": "https://github.com/dangthhfct31147-max/agent-kit/tree/main/skills",
+      "repository": "https://github.com/dangthhfct31147-max/agent-kit",
+      "license": "MIT"
+    }
+  ]
+}

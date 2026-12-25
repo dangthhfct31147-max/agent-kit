@@ -29,6 +29,42 @@ const SECRET_PATTERNS = [
 
 const EXCLUSIVE_LOCK_RE = /\b(?:chỉ|riêng|độc quyền|only|exclusively)\s+(?:cho\s+|dành cho\s+)?(chatgpt\s+plus|chatgpt|openai|codex|cursor|antigravity|anti)\b/i;
 
+const MACHINE_PATH_PATTERNS = [
+  /[A-Za-z]:\\Users\\(?!<[^>]+>|\.\.\.)[^\\/:*?"<>|\s]+/g,
+  /[A-Za-z]:\/Users\/(?!<[^>]+>|\.\.\.)[^/\s`'")\]]+/g,
+  /\/mnt\/[a-z]\/Users\/(?!<[^>]+>|\.\.\.)[^/\s`'")\]]+/gi,
+  /\/home\/(?!<[^>]+>|\.\.\.|path\/to\/)[^/\s`'")\]]+\//g,
+  /(?<![A-Za-z:])\/Users\/(?!<[^>]+>|\.\.\.|path\/to\/)[^/\s`'")\]]+\//g,
+];
+
+const RUNNABLE_CMD_RE = /(?:^|\s|`)(?:node|npm|npx|bash|sh|git|python3?|pytest|go|cargo|make|\.\/[\w.-]+)\s+[^\n`]+/i;
+const PLACEHOLDER_RE = /(?:<fill[^>]*>|<todo[^>]*>|<command>|\bTODO:|\bTBD\b|\bREPLACE_ME\b)/i;
+
+function extractSectionText(text, headerRe) {
+  const lines = text.split(/\r?\n/);
+  const startIdx = lines.findIndex((l) => headerRe.test(l.trim()));
+  if (startIdx === -1) return '';
+  const body = [];
+  for (let i = startIdx + 1; i < lines.length; i++) {
+    if (/^#{1,3}\s+/.test(lines[i].trim())) break;
+    body.push(lines[i]);
+  }
+  return body.join('\n');
+}
+
+function findMachinePaths(raw) {
+  const hits = new Set();
+  for (const re of MACHINE_PATH_PATTERNS) {
+    re.lastIndex = 0;
+    let m;
+    while ((m = re.exec(raw)) !== null) {
+      hits.add(m[0]);
+      if (hits.size >= 5) return [...hits];
+    }
+  }
+  return [...hits];
+}
+
 export function normalizeClientName(raw) {
   if (typeof raw !== 'string') return null;
   const s = raw.trim().toLowerCase().replace(/\([^)]*\)/g, '').trim();
@@ -127,6 +163,39 @@ export function validateHandoffText(text, options = {}) {
     }
   }
 
+  // Machine/personal path leak check
+  const machinePaths = findMachinePaths(raw);
+  if (!options.allowMachinePaths && machinePaths.length > 0) {
+    for (const mp of machinePaths) {
+      errors.push(`MACHINE_PATH_DETECTED: ${mp}`);
+    }
+  }
+
+  // Cold-start readiness checks
+  const verifierBody = extractSectionText(raw, /^#{1,3}\s*(?:verifier\s*\/\s*test|Verification)/i);
+  const nextStepsBody = extractSectionText(raw, /^#{1,3}\s*(?:Next\s+Steps|Bước tiếp theo)/i);
+  const hasRunnableCommand = RUNNABLE_CMD_RE.test(verifierBody) || RUNNABLE_CMD_RE.test(nextStepsBody);
+  const placeholders = [];
+  for (const line of lines) {
+    const m = PLACEHOLDER_RE.exec(line);
+    if (m && !placeholders.includes(m[0])) placeholders.push(m[0]);
+  }
+  const coldStart = {
+    hasRunnableCommand,
+    placeholders,
+    ready: hasRunnableCommand && placeholders.length === 0,
+  };
+  if (!hasRunnableCommand) {
+    const msg = 'COLD_START_NO_RUNNABLE_COMMAND: include at least one concrete command in Verifier or Next Steps';
+    if (options.strictColdStart) errors.push(msg);
+    else warnings.push(msg);
+  }
+  if (placeholders.length > 0) {
+    const msg = `COLD_START_PLACEHOLDER: unresolved placeholder (${placeholders.join(', ')})`;
+    if (options.strictColdStart) errors.push(msg);
+    else warnings.push(msg);
+  }
+
   // Parallel worktree safety locks
   const modeLine = /(?:Mode\s*&\s*Contract):\*{0,2}\s*(.+)/i.exec(raw)?.[1] || '';
   const isParallelMode = /(?:3-client|multi-client)-parallel-worktree/i.test(modeLine);
@@ -217,6 +286,7 @@ export function validateHandoffText(text, options = {}) {
     lineCount: lines.length,
     errors,
     warnings,
+    coldStart,
     availability: {
       declared: metaAvail.declared,
       available: effectiveAvailable,
@@ -239,16 +309,20 @@ function printHelp() {
     '  --available-clients <csv> Comma-separated available clients (codex,cursor,antigravity)',
     '  --exclude-clients <csv>   Comma-separated unavailable clients to exclude',
     '  --resolve-for <client>    Resolve takeover assignments for the active client',
+    '  --strict-cold-start       Fail when runnable command is missing or placeholders remain',
+    '  --allow-machine-paths     Skip personal/machine path leak checks',
     '  -h, --help                Show this help text',
   ].join('\n'));
 }
 
 function parseCliArgs(argv) {
-  const opts = { file: null, json: false, help: false };
+  const opts = { file: null, json: false, help: false, strictColdStart: false, allowMachinePaths: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '-h' || a === '--help') opts.help = true;
     else if (a === '--json') opts.json = true;
+    else if (a === '--strict-cold-start') opts.strictColdStart = true;
+    else if (a === '--allow-machine-paths') opts.allowMachinePaths = true;
     else if (a === '--available-clients' && argv[i + 1]) opts.availableClients = argv[++i];
     else if (a === '--exclude-clients' && argv[i + 1]) opts.excludeClients = argv[++i];
     else if (a === '--resolve-for' && argv[i + 1]) opts.resolveFor = argv[++i];
@@ -278,6 +352,8 @@ if (isCli) {
     availableClients: opts.availableClients,
     excludeClients: opts.excludeClients,
     resolveFor: opts.resolveFor,
+    strictColdStart: opts.strictColdStart,
+    allowMachinePaths: opts.allowMachinePaths,
   });
   if (opts.json) {
     console.log(JSON.stringify(result, null, 2));

@@ -459,6 +459,19 @@ export function resolveDispatch(argv = [], { toolingDir = DEFAULT_TOOLING_DIR, c
     return { action: 'exec', command: 'handoff', script, args, readOnly: true };
   }
 
+  if (cmd === 'scope') {
+    const script = path.join(THIS_DIR, 'scope-guard.mjs');
+    const args = [...rest];
+    const hasSource = args.some((a) => a === '--repo' || a === '--files');
+    if (!hasSource) args.unshift('--repo', cwd);
+    return { action: 'exec', command: 'scope', script, args, readOnly: true };
+  }
+
+  if (cmd === 'eval-skills') {
+    const script = path.join(THIS_DIR, 'eval-skills.mjs');
+    return { action: 'exec', command: 'eval-skills', script, args: [...rest], readOnly: true };
+  }
+
   if (cmd === 'loop') {
     const script = path.join(THIS_DIR, 'auto-regression-loop.mjs');
     const args = [...rest];
@@ -536,8 +549,10 @@ function printHelp() {
     'Commands:',
     '  status [--repo <path>] [--json] [--watch [s]]       Show progress board (feature_list / task_plan / handoff / git)',
     '  route [flags...]                                    Route sequential/parallel mode + model tiers (default --repo .)',
+    '  scope [flags...]                                    Check changed files against 4-Line DoD Scope / Out of scope',
     '  handoff [file] [flags...]                           Validate checkpoint & takeover (default .agent-handoff.md)',
     '  loop [flags...]                                     Detect repeated git/hunk/chat loops & classify',
+    '  eval-skills [--json]                                Run 4-tier skill lint, security, trigger, and smoke checks',
     '  rollback [--backup <name>] [--apply]                Defaults to --check; pass --apply after user confirmation',
     '  profile [show|coding|ui|deploy|full] [--apply]      View/switch Cursor MCP profile (default dry-run)',
     '  sync-telemetry [--days 30] [--json]                 Sync anonymized Codex session metrics -> state/telemetry.jsonl',
@@ -604,6 +619,16 @@ if (isCli) {
     if (plan.command === 'loop') {
       const mod = await import('./auto-regression-loop.mjs');
       const code = await mod.runAutoRegressionCli(plan.args);
+      process.exit(code ?? 0);
+    }
+    if (plan.command === 'scope') {
+      const mod = await import('./scope-guard.mjs');
+      const code = mod.runScopeCli(plan.args);
+      process.exit(code ?? 0);
+    }
+    if (plan.command === 'eval-skills') {
+      const mod = await import('./eval-skills.mjs');
+      const code = mod.runEvalSkillsCli(plan.args);
       process.exit(code ?? 0);
     }
     if (plan.command === 'rollback' && plan.confirmRequired) {
