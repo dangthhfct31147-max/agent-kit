@@ -5,7 +5,7 @@ Zero-dependency Node.js v20+ toolkit, rule templates, project harness, and repro
 ## Directory Layout
 - `assets/` — Self-contained SVG banner (`hero-banner.svg`), GitHub social preview (`social-preview.svg`), and real CLI output showcase (`terminal-demo.svg`).
 - `README.md` — Product overview, comparison vs. default agents, quick start, and reproducible metrics.
-- `docs/PLAYBOOK.md` — AI Engineer field guide (context, routing, M1–M4, anti-patterns).
+- `docs/PLAYBOOK.md` — AI Engineer field guide (context, routing, M1–M4, anti-patterns); `docs/sessions/` archives translated engineering session transcripts.
 - `rules/` — Portable Tier-1 core template (`AGENTS.core.template.md`) and 3 on-demand rule docs.
 - `skills/` — 5 code-backed `SKILL.md` wrappers + `registry.json`, paired with `.claude-plugin/`, `.cursor-plugin/`, and `.agents/plugins/` marketplace manifests.
 - `tools/` — Zero-dependency CLIs (`agent-ops.mjs`, `route-hybrid-workflow.mjs`, `scope-guard.mjs`, `auto-regression-loop.mjs`, `validate-handoff.mjs`, `eval-skills.mjs`, `telemetry-store.mjs`, `fast-git.mjs`, `codex-regression/`) and tests (`workflow-perf.test.mjs`, `enhancements.test.mjs`).

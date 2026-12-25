@@ -260,7 +260,9 @@ agent-kit/
 │   ├── social-preview.svg                 # GitHub social preview SVG
 │   └── terminal-demo.svg                  # Real CLI output terminal showcase SVG
 ├── docs/
-│   └── PLAYBOOK.md                        # Field guide (context, routing, M1–M4, anti-patterns)
+│   ├── PLAYBOOK.md                        # Field guide (context, routing, M1–M4, anti-patterns)
+│   └── sessions/
+│       └── 2026-12-25-live-inbox-mid-turn-steering.md  # Translated Live Inbox session transcript
 ├── rules/
 │   ├── AGENTS.core.template.md            # Thin global rule core (< 2,500 B)
 │   ├── hybrid-routing-and-handoff.md      # Routing, worktree locks & handoff rules
