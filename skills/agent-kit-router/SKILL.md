@@ -2,7 +2,7 @@
 name: agent-kit-router
 description: Route coding agent work across sequential modules, subagents, or parallel git worktrees by measuring git churn, import DAG width, Tarjan SCC cycles, and contract lock status before editing. Assigns Scout, Builder, and Architect model tiers based on active client availability. Use when planning multi-file changes, deciding whether to parallelize subagents, or choosing model tiers across Codex, Cursor, and Antigravity. Not for single-line edits, diff scope auditing, or receipt verification.
 license: MIT
-compatibility: Node.js v24+ built-ins only, offline, zero external dependencies. Runs read-only git and import-graph inspection via tools/agent-ops.mjs.
+compatibility: Node.js v20+ built-ins only, offline, zero external dependencies. Runs read-only git and import-graph inspection via tools/agent-ops.mjs.
 metadata:
   author: agent-kit
   version: "1.0.0"

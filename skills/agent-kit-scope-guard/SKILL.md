@@ -2,7 +2,7 @@
 name: agent-kit-scope-guard
 description: Audit git diff and changed files against a 4-Line DoD (Scope and Out of scope globs) to catch scope creep, forbidden edits, sensitive side changes in CI workflows or lockfiles, and diffs requiring the fresh-context evaluator gate (>= 10 files). Use when reviewing a pull request diff, verifying changes stay inside stated task boundaries, or checking whether a commit touched unrelated files before merging. Not for choosing parallel subagent routing or verifying benchmark receipts.
 license: MIT
-compatibility: Node.js v24+ built-ins only, offline, zero external dependencies. Read-only check via tools/scope-guard.mjs and tools/agent-ops.mjs scope.
+compatibility: Node.js v20+ built-ins only, offline, zero external dependencies. Read-only check via tools/scope-guard.mjs and tools/agent-ops.mjs scope.
 metadata:
   author: agent-kit
   version: "1.0.0"

@@ -13,17 +13,21 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ['20', '22', '24']
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Setup Node.js 24
+      - name: Setup Node.js ${{ matrix.node-version }}
         uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version: ${{ matrix.node-version }}
 
       - name: Validate SVG assets
-        run: python3 -c "import xml.etree.ElementTree as ET; ET.parse('assets/hero-banner.svg'); ET.parse('assets/social-preview.svg'); print('SVG_OK')"
+        run: python3 -c "import xml.etree.ElementTree as ET; ET.parse('assets/hero-banner.svg'); ET.parse('assets/social-preview.svg'); ET.parse('assets/terminal-demo.svg'); print('SVG_OK')"
 
       - name: Run tool parity, enhancement & harness tests
         run: |

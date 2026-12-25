@@ -1,6 +1,6 @@
 # Workflow Verification Benchmark
 
-Reproducible empirical benchmark suite (pure Node.js v24 built-ins, zero external dependencies) comparing:
+Reproducible empirical benchmark suite (pure Node.js v20+ built-ins, zero external dependencies) comparing:
 
 1. **Micro-folder (2 files/folder) + Scoped RAG + Sequential Context Reset + Changelog/Memory (`Seq-Reset`)**
 2. **Parallel Subagents** — both variants:

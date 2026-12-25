@@ -8,7 +8,7 @@
     {
       "name": "agent-kit-skills",
       "source": "skills",
-      "description": "Zero-dependency Node.js v24+ skills for contract-first routing, 4-Line DoD scope guarding, M1-M4 evidence receipts, loop breaking, and cold-start handoff validation."
+      "description": "Zero-dependency Node.js v20+ skills for contract-first routing, 4-Line DoD scope guarding, M1-M4 evidence receipts, loop breaking, and cold-start handoff validation."
     }
   ]
 }

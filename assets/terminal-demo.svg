@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 404" width="960" height="404" role="img" aria-labelledby="term-title term-desc">
+  <title id="term-title">agent-kit CLI terminal output</title>
+  <desc id="term-desc">Real terminal output from running agent-ops route, agent-ops scope, and eval-skills on the agent-kit repository.</desc>
+  <defs>
+    <clipPath id="term-clip">
+      <rect x="1" y="1" width="958" height="402" rx="14" />
+    </clipPath>
+    <style><![CDATA[
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-size: 13.5px; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 13px; fill: #94A3B8; }
+      .prompt { fill: #38BDF8; font-weight: 600; }
+      .cmd { fill: #F8FAFC; }
+      .pass { fill: #34D399; font-weight: 600; }
+      .warn { fill: #FBBF24; }
+      .out { fill: #CBD5E1; }
+      .dim { fill: #64748B; }
+    ]]></style>
+  </defs>
+
+  <g clip-path="url(#term-clip)">
+    <rect x="0" y="0" width="960" height="404" fill="#0B1220" />
+    <rect x="0" y="0" width="960" height="40" fill="#111C30" />
+    <line x1="0" y1="40" x2="960" y2="40" stroke="#1E293B" stroke-width="1" />
+
+    <!-- macOS window dots -->
+    <circle cx="24" cy="20" r="6" fill="#EF4444" />
+    <circle cx="44" cy="20" r="6" fill="#F59E0B" />
+    <circle cx="64" cy="20" r="6" fill="#10B981" />
+
+    <!-- Header title -->
+    <text x="480" y="25" text-anchor="middle" class="title">agent-kit — real CLI output (0 dependencies)</text>
+
+    <!-- Command 1: route -->
+    <text x="28" y="72" class="mono"><tspan class="prompt">$</tspan> <tspan class="cmd">node tools/agent-ops.mjs route --repo .</tspan></text>
+    <text x="28" y="96" class="mono"><tspan class="pass">MODE: hybrid-seq</tspan></text>
+    <text x="28" y="118" class="mono out">- Available clients: codex, cursor, antigravity</text>
+    <text x="28" y="140" class="mono out">- Recommended (general): primary=codex, verifier=cursor</text>
+    <text x="28" y="162" class="mono out">- Measured: files=68, modules=3, dagWidth=2, churn=100%, contract=NO_CONTRACT_TESTS</text>
+    <text x="28" y="184" class="mono dim">- Reason: churn=100% &gt;= 15% (spec still changing: parallel runs risk rework and discards)</text>
+    <text x="28" y="206" class="mono warn">- Warn: CIRCULAR_MODULE_DEPS: benchmarks &lt;-&gt; tools</text>
+    <text x="28" y="228" class="mono warn">- Warn: NO_CONTRACT_TESTS: no contract test file found to lock contracts/ automatically</text>
+
+    <!-- Command 2: scope -->
+    <text x="28" y="264" class="mono"><tspan class="prompt">$</tspan> <tspan class="cmd">node tools/agent-ops.mjs scope --repo . --scope "README.md"</tspan></text>
+    <text x="28" y="286" class="mono"><tspan class="pass">PASS</tspan> <tspan class="out">(changed=1, inScope=1, outOfScope=0, forbidden=0)</tspan></text>
+
+    <!-- Command 3: eval-skills -->
+    <text x="28" y="322" class="mono"><tspan class="prompt">$</tspan> <tspan class="cmd">node tools/eval-skills.mjs</tspan></text>
+    <text x="28" y="344" class="mono"><tspan class="pass">[PASS]</tspan> <tspan class="out">1-lint</tspan>   <tspan class="pass">[PASS]</tspan> <tspan class="out">1b-security</tspan>   <tspan class="pass">[PASS]</tspan> <tspan class="out">2-trigger</tspan>   <tspan class="pass">[PASS]</tspan> <tspan class="out">2b-smoke</tspan></text>
+    <text x="28" y="378" class="mono dim">Verified on Node.js v20.20.2, v22.24.0, and v24.22.3 · 0 external packages</text>
+  </g>
+
+  <rect x="0.5" y="0.5" width="959" height="403" rx="14" fill="none" stroke="#1E293B" stroke-width="1" />
+</svg>

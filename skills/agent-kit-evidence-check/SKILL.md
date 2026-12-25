@@ -2,7 +2,7 @@
 name: agent-kit-evidence-check
 description: Grade engineering verification claims on the M1-M4 evidence ladder (diff, tests, live target, before/after metric) and verify stamped numeric receipts with SHA-256 staleness expiry, exact file/log quotes, safe arithmetic checks, and strict N/A-never-0 enforcement for unmeasured metrics. Use when reporting bug-fix verification, benchmark gains, test counts, or production live checks where mocks must cap at M2 and stale numbers must be rejected. Not for detecting git commit retry loops or packaging handoff checkpoints.
 license: MIT
-compatibility: Node.js v24+ built-ins only, offline, zero external dependencies. Reads stdin JSON and verifies cited local files via tools/codex-regression/check.mjs.
+compatibility: Node.js v20+ built-ins only, offline, zero external dependencies. Reads stdin JSON and verifies cited local files via tools/codex-regression/check.mjs.
 metadata:
   author: agent-kit
   version: "1.0.0"

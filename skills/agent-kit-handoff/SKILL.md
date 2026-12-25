@@ -2,7 +2,7 @@
 name: agent-kit-handoff
 description: Validate and resolve client-agnostic .agent-handoff.md checkpoints across Codex, Cursor, and Antigravity using role and fallback chains. Detects leaked secrets, hardcoded personal or machine paths, missing parallel worktree locks, missing runnable cold-start commands, and unresolved template placeholders. Use when pausing a session, switching AI coding clients on quota limits, or verifying another agent can cold-start cleanly from a handoff file. Not for scanning git hunk retry loops or calculating DAG routing.
 license: MIT
-compatibility: Node.js v24+ built-ins only, offline, zero external dependencies. Read-only checkpoint validation via tools/validate-handoff.mjs and tools/agent-ops.mjs handoff.
+compatibility: Node.js v20+ built-ins only, offline, zero external dependencies. Read-only checkpoint validation via tools/validate-handoff.mjs and tools/agent-ops.mjs handoff.
 metadata:
   author: agent-kit
   version: "1.0.0"

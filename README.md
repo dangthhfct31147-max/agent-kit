@@ -5,13 +5,14 @@
 <p align="center">
   <a href="https://github.com/dangthhfct31147-max/agent-kit/actions/workflows/ci.yml"><img src="https://github.com/dangthhfct31147-max/agent-kit/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-F59E0B?style=flat-square" alt="License: MIT" /></a>
-  <img src="https://img.shields.io/badge/Node.js-v24%2B-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js v24+" />
+  <img src="https://img.shields.io/badge/Node.js-v20%2B-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js v20+" />
   <img src="https://img.shields.io/badge/Dependencies-0-0EA5E9?style=flat-square" alt="0 Dependencies" />
   <img src="https://img.shields.io/badge/Clients-Antigravity%20%7C%20Codex%20%7C%20Cursor-1E293B?style=flat-square" alt="Clients: Antigravity | Codex | Cursor" />
   <img src="https://img.shields.io/badge/Evidence-M1--M4-10B981?style=flat-square" alt="Evidence M1-M4" />
 </p>
 
 <p align="center">
+  <a href="#auto-deploy-with-one-prompt">Auto-Deploy Prompt</a> ·
   <a href="#why-agent-kit">Why agent-kit</a> ·
   <a href="#3-minute-quick-start">Quick Start</a> ·
   <a href="#architecture">Architecture</a> ·
@@ -22,7 +23,7 @@
 
 ---
 
-**`agent-kit`** is a **zero-dependency Node.js v24+ toolkit, rule set, skill pack, project harness, and empirical benchmark suite** for developers running AI coding agents across **Codex**, **Cursor**, **Claude Code**, and **Antigravity**. It replaces ad-hoc prompting with deterministic engineering guardrails that work identically on Linux, WSL, and Windows.
+**`agent-kit`** is a **zero-dependency Node.js v20+ toolkit, rule set, skill pack, project harness, and empirical benchmark suite** for developers running AI coding agents across **Codex**, **Cursor**, **Claude Code**, and **Antigravity**. It replaces ad-hoc prompting with deterministic engineering guardrails that work identically on Linux, WSL, and Windows.
 
 ## Run One Now (30 Seconds)
 
@@ -40,6 +41,66 @@ node tools/agent-ops.mjs scope --repo . --scope "tools/**" --out-of-scope "bench
 node tools/eval-skills.mjs
 ```
 
+<p align="center">
+  <img src="assets/terminal-demo.svg" alt="Real CLI output from agent-ops route, agent-ops scope, and eval-skills on agent-kit" width="100%" />
+</p>
+
+## Auto-Deploy with One Prompt
+
+> [!TIP]
+> **Let your agent configure `agent-kit` for you.** Paste the prompt below into **Claude Code**, **Codex**, **Cursor**, or **Antigravity** inside your target repository. It audits what you already have first, proposes a minimal non-destructive setup plan, and verifies the result with `agent-kit`'s built-in CLIs.
+
+```text
+Set up agent-kit (local path: <AGENT_KIT_DIR>, or inspect/clone https://github.com/dangthhfct31147-max/agent-kit) optimally for this repository based on what already exists here.
+
+Phase 1 — Read-only audit (do not edit files yet):
+1. Inspect this repo's layout, Node.js version (requires v20+), build/lint/test commands, and any existing agent instructions (AGENTS.md, CLAUDE.md, .cursor/rules, skills/).
+2. Run:
+   - node <AGENT_KIT_DIR>/tools/agent-ops.mjs status --repo .
+   - node <AGENT_KIT_DIR>/tools/agent-ops.mjs route --repo .
+3. Propose a minimal, non-destructive setup plan tailored to this repo and wait for my confirmation:
+   - Thin core rules: merge rules/AGENTS.core.template.md (< 2,500 B) into existing repo instructions without deleting current project rules; link rules/*.md on demand.
+   - Code-backed skills: install only the matching skills from skills/ (agent-kit-router, agent-kit-scope-guard, agent-kit-evidence-check, agent-kit-loop-breaker, agent-kit-handoff) for my active client.
+   - Fail-closed project harness: scaffold templates/project-harness/ (scripts/init.sh, validate-feature-list.mjs, post-edit-check.mjs, ralph-runner.sh, feature_list.json) wired to this repo's real test/lint commands only if this repo has multi-feature or long-running work.
+
+Phase 2 — Apply & verify (after I approve the plan):
+1. Apply only the approved files; never touch unrelated source code, existing tests, or secrets.
+2. Verify and report M1–M3 evidence (use N/A for anything unmeasured, never 0):
+   - node <AGENT_KIT_DIR>/tools/agent-ops.mjs scope --repo . --scope "<approved-paths>"
+   - bash scripts/init.sh && node scripts/validate-feature-list.mjs feature_list.json --summary (if harness installed)
+   - node <AGENT_KIT_DIR>/tools/eval-skills.mjs (if verifying skills in agent-kit)
+3. Summarize exact files changed, verification output, and the next command to run.
+```
+
+<details>
+<summary><strong>Prompt template for daily coding tasks (4-Line DoD + full guardrail loop)</strong></summary>
+
+```text
+Goal: <specific output and target repository>
+Scope: <allowed files or modules>
+Out of scope: <files or behavior not to touch>
+Done when: <exact test, verifier command, or live flow that must PASS>
+
+Workflow (use installed agent-kit tools):
+1. Run `node <AGENT_KIT_DIR>/tools/agent-ops.mjs route --repo .` and give a read-only plan first (>= 3 files or cross-module).
+2. Lock contracts and contract tests before editing; execute in 4–8 file cohesive modules (`hybrid-seq` unless router approves parallel worktrees).
+3. If stuck >= 2 attempts or touching the same code repeatedly, stop blind retries and run `node <AGENT_KIT_DIR>/tools/agent-ops.mjs loop --repo .`.
+4. Before finishing, run `node <AGENT_KIT_DIR>/tools/agent-ops.mjs scope --repo . --scope "<Scope>" --out-of-scope "<Out of scope>"` and report M1–M4 evidence (mocks cap at M2; stamp numeric claims via `tools/codex-regression/check.mjs`).
+5. If switching clients or pausing, write `.agent-handoff.md` (role + fallback) and validate with `node <AGENT_KIT_DIR>/tools/agent-ops.mjs handoff .agent-handoff.md`.
+```
+
+</details>
+
+**Quick one-line prompts for built-in tools:**
+
+| When you want to... | Add this line to your prompt | Backing CLI |
+|---|---|---|
+| Decide sequential vs. parallel + model tiers | *"Measure churn & DAG with `agent-ops route` before editing."* | `tools/agent-ops.mjs route` |
+| Catch scope creep before commit/PR | *"Audit the diff against my Scope / Out of scope using `agent-ops scope`."* | `tools/agent-ops.mjs scope` |
+| Break a repeated bug/retry loop | *"Stop retrying and classify this hotspot with `agent-ops loop`."* | `tools/agent-ops.mjs loop` |
+| Hand off cleanly to another AI client | *"Create & validate `.agent-handoff.md` with `agent-ops handoff`."* | `tools/agent-ops.mjs handoff` |
+| Verify numbers & live proof strictly | *"Score M1–M4 and stamp file receipts via `check.mjs` (`N/A` if unmeasured)."* | `tools/codex-regression/check.mjs` |
+
 ## Why `agent-kit`?
 
 Here is what changes when you install `agent-kit` compared to using a default AI coding agent out of the box:
@@ -54,7 +115,7 @@ Here is what changes when you install `agent-kit` compared to using a default AI
 
 ## 3-Minute Quick Start
 
-**Prerequisites:** Node.js `v24+` and Git (zero external packages).
+**Prerequisites:** Node.js `v20+` and Git (zero external packages).
 
 ### 1. Run the Unified CLI (`agent-ops.mjs`)
 
@@ -136,6 +197,8 @@ Done when: <tests, verifier command, or UI flow that must PASS>
 Out of scope: <files or behavior not to touch>
 ```
 
+See [Auto-Deploy with One Prompt](#auto-deploy-with-one-prompt) for the full copy-paste setup and daily-task prompts.
+
 ## Architecture
 
 ```mermaid
@@ -194,7 +257,8 @@ agent-kit/
 ├── .cursor-plugin/marketplace.json        # Cursor plugin marketplace manifest
 ├── assets/
 │   ├── hero-banner.svg                    # Adaptive Light/Dark README vector banner
-│   └── social-preview.svg                 # GitHub social preview SVG
+│   ├── social-preview.svg                 # GitHub social preview SVG
+│   └── terminal-demo.svg                  # Real CLI output terminal showcase SVG
 ├── docs/
 │   └── PLAYBOOK.md                        # Field guide (context, routing, M1–M4, anti-patterns)
 ├── rules/

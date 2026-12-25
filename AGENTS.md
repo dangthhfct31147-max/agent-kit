@@ -1,9 +1,9 @@
 # AGENTS.md — agent-kit
 
-Zero-dependency Node.js v24+ toolkit, rule templates, project harness, and reproducible benchmarks for AI coding agents across Codex, Cursor, and Antigravity.
+Zero-dependency Node.js v20+ toolkit, rule templates, project harness, and reproducible benchmarks for AI coding agents across Codex, Cursor, and Antigravity.
 
 ## Directory Layout
-- `assets/` — Self-contained SVG banner (`hero-banner.svg`) and GitHub social preview (`social-preview.svg`).
+- `assets/` — Self-contained SVG banner (`hero-banner.svg`), GitHub social preview (`social-preview.svg`), and real CLI output showcase (`terminal-demo.svg`).
 - `README.md` — Product overview, comparison vs. default agents, quick start, and reproducible metrics.
 - `docs/PLAYBOOK.md` — AI Engineer field guide (context, routing, M1–M4, anti-patterns).
 - `rules/` — Portable Tier-1 core template (`AGENTS.core.template.md`) and 3 on-demand rule docs.
@@ -30,7 +30,7 @@ cd benchmarks/workflow-verification-benchmark && node --test tests/webapp.test.m
 ```
 
 ## Invariants
-- Zero external dependencies (pure Node.js v24+ built-ins only).
+- Zero external dependencies (pure Node.js v20+ built-ins only).
 - Never modify test fixtures under `benchmarks/workflow-verification-benchmark/webapp-*` (preserves exact published token and BM25 measurements).
 - Never commit personal paths, private logs, API keys, tokens, or private keys.
 - All mutating CLI operations (`rollback --apply`, `profile --apply`) default to dry-run/read-only.

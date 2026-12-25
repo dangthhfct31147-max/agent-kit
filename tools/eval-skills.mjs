@@ -4,7 +4,7 @@
 //   Tier 1b: Security scan (secrets, personal paths, pipe-to-shell install lures, obfuscated payloads)
 //   Tier 2:  Trigger & routing eval (BM25/TF-IDF rank #1, positive > negative, collision < 0.65)
 //   Tier 2b: Read-only smoke checks on each skill's declared smokeCommand
-// Zero external dependencies (Node.js v24+ built-ins only).
+// Zero external dependencies (Node.js v20+ built-ins only).
 
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';

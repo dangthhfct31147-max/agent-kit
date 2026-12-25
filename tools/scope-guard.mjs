@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Deterministic 4-Line DoD scope-creep guard for AI coding agents.
 // Compares changed files (from git or --files) against Scope / Out of scope patterns.
-// Zero external dependencies (Node.js v24+ built-ins only).
+// Zero external dependencies (Node.js v20+ built-ins only).
 
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';

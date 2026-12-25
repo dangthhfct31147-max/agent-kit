@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // M1–M4 evidence ladder scorer with optional receipt verification, staleness checks,
 // safe arithmetic evaluation, and N/A-never-0 enforcement.
-// Zero external dependencies (Node.js v24+ built-ins only).
+// Zero external dependencies (Node.js v20+ built-ins only).
 
 import crypto from 'node:crypto';
 import fs, { readFileSync } from 'node:fs';

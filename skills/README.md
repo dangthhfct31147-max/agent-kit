@@ -1,13 +1,13 @@
 # agent-kit Skills
 
-Drop-in `SKILL.md` wrappers for the zero-dependency Node.js v24+ CLIs in `agent-kit`. Works across **Claude Code**, **Codex**, **Cursor**, **Antigravity**, and any `SKILL.md`-compatible coding agent.
+Drop-in `SKILL.md` wrappers for the zero-dependency Node.js v20+ CLIs in `agent-kit`. Works across **Claude Code**, **Codex**, **Cursor**, **Antigravity**, and any `SKILL.md`-compatible coding agent.
 
 ## Quality Bar
 
 Every skill in this directory is enforced by `node tools/eval-skills.mjs` in CI:
 
 - **Code-backed:** every `SKILL.md` points to a real executable script under `tools/` (no text-only prompt dumps).
-- **Zero-dependency & local:** pure Node.js v24+ built-ins; offline by default.
+- **Zero-dependency & local:** pure Node.js v20+ built-ins; offline by default.
 - **Security scanned:** no leaked secrets, hardcoded personal paths, or pipe-to-shell install lures.
 - **Trigger tested:** positive prompts rank their own skill #1 and outscore near-miss negative prompts; pairwise description overlap stays `< 0.65`.
 

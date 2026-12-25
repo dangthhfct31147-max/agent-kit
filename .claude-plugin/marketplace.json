@@ -11,7 +11,7 @@
     {
       "name": "agent-kit-skills",
       "source": "./skills",
-      "description": "Code-backed skills powered by zero-dependency Node.js v24+ CLIs for routing, DoD scope guarding, M1-M4 receipt verification, loop breaking, and handoff validation.",
+      "description": "Code-backed skills powered by zero-dependency Node.js v20+ CLIs for routing, DoD scope guarding, M1-M4 receipt verification, loop breaking, and handoff validation.",
       "homepage": "https://github.com/dangthhfct31147-max/agent-kit/tree/main/skills",
       "repository": "https://github.com/dangthhfct31147-max/agent-kit",
       "license": "MIT",
