@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * Xuất sạch các lượt chạy Antigravity & Codex, báo cáo, benchmark và snapshot .agent-tooling
- * dựa trên manifest.json. Thuần Node.js (0 dependency). Chỉ đọc nguồn gốc + lọc secret.
+ * Exports clean Markdown transcripts for Antigravity & Codex runs, acceptance reports,
+ * benchmark files, and a selective .agent-tooling snapshot based on manifest.json.
+ * Pure Node.js (0 dependencies). Strictly read-only against sources with secret redaction.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -127,7 +128,7 @@ function exportAntigravityRun(run) {
         const trimmed = o.content.trim();
         if (trimmed.startsWith('[plan review]')) continue;
         if (!currentTurn) {
-          currentTurn = { timestamp: ts, user: '(không ghi nhận prompt đầu)', responses: [] };
+          currentTurn = { timestamp: ts, user: '(no initial prompt recorded)', responses: [] };
         }
         currentTurn.responses.push({ timestamp: ts, text: trimmed });
         totalAssistantMsgs += 1;
@@ -139,36 +140,36 @@ function exportAntigravityRun(run) {
   const md = [];
   md.push(`# ${run.title}`);
   md.push('');
-  md.push('| Trường | Giá trị |');
+  md.push('| Field | Value |');
   md.push('|---|---|');
   md.push(`| Client | Antigravity |`);
   md.push(`| Conversation ID | \`${run.id}\` |`);
-  md.push(`| Ngày | ${run.date} |`);
-  md.push(`| Thời gian | ${formatDateTime(firstTs)} → ${formatDateTime(lastTs)} |`);
-  md.push(`| Số lượt User | ${turns.length} |`);
-  md.push(`| Số phản hồi chính | ${totalAssistantMsgs} |`);
-  md.push(`| Tổng bước tool call | ${totalToolCalls} |`);
+  md.push(`| Date | ${run.date} |`);
+  md.push(`| Time Window | ${formatDateTime(firstTs)} → ${formatDateTime(lastTs)} |`);
+  md.push(`| User Turns | ${turns.length} |`);
+  md.push(`| Primary Responses | ${totalAssistantMsgs} |`);
+  md.push(`| Total Tool Calls | ${totalToolCalls} |`);
   md.push(`| Models | ${models.size ? [...models].map((m) => `\`${m}\``).join(', ') : 'N/A'} |`);
   md.push(`| Tokens (input / cache read / output) | ${fmtNum(totalInputTokens)} / ${fmtNum(totalCacheReadTokens)} / ${fmtNum(totalOutputTokens)} |`);
-  md.push(`| Nguồn | \`${run.source}\` |`);
+  md.push(`| Source | \`${run.source}\` |`);
   md.push('');
   md.push('---');
   md.push('');
 
   turns.forEach((t, idx) => {
-    md.push(`## Lượt ${idx + 1} — User (${formatDateTime(t.timestamp)})`);
+    md.push(`## Turn ${idx + 1} — User (${formatDateTime(t.timestamp)})`);
     md.push('');
     md.push(t.user);
     md.push('');
     if (t.responses.length === 0) {
-      md.push('### Phản hồi Antigravity');
+      md.push('### Antigravity Response');
       md.push('');
-      md.push('*(Chỉ có tool calls, không có phản hồi văn bản cuối ở lượt này.)*');
+      md.push('*(Tool calls only; no final text response in this turn.)*');
       md.push('');
     } else {
       t.responses.forEach((r, rIdx) => {
         const suffix = t.responses.length > 1 ? ` (${rIdx + 1}/${t.responses.length})` : '';
-        md.push(`### Phản hồi Antigravity${suffix}`);
+        md.push(`### Antigravity Response${suffix}`);
         md.push('');
         md.push(r.text);
         md.push('');
@@ -260,7 +261,7 @@ function exportCodexRun(run) {
             if (isCodexSystemUserMessage(text)) continue;
             const norm = normalizeForDedup(text);
             if (norm === lastUserNorm && currentTurn) {
-              // File rollout kế tiếp phát lại đúng câu user cuối — không tạo turn trùng
+              // Next rollout file replays the previous final user message — skip duplicate turn
               continue;
             }
             if (currentTurn) turns.push(currentTurn);
@@ -271,7 +272,7 @@ function exportCodexRun(run) {
               totalCommentary += 1;
             } else if (phase === 'final_answer' || phase == null) {
               if (!currentTurn) {
-                currentTurn = { timestamp: ts, user: '(không ghi nhận prompt đầu)', responses: [] };
+                currentTurn = { timestamp: ts, user: '(no initial prompt recorded)', responses: [] };
               }
               currentTurn.responses.push({ timestamp: ts, text });
               totalAssistantMsgs += 1;
@@ -293,41 +294,41 @@ function exportCodexRun(run) {
   const md = [];
   md.push(`# ${run.title}`);
   md.push('');
-  md.push('| Trường | Giá trị |');
+  md.push('| Field | Value |');
   md.push('|---|---|');
   md.push(`| Client | Codex |`);
   md.push(`| Thread ID | \`${meta.id}\` |`);
-  md.push(`| Ngày | ${run.date} |`);
-  md.push(`| Thời gian | ${formatDateTime(meta.timestamp)} → ${formatDateTime(lastTs)} |`);
+  md.push(`| Date | ${run.date} |`);
+  md.push(`| Time Window | ${formatDateTime(meta.timestamp)} → ${formatDateTime(lastTs)} |`);
   md.push(`| CWD | \`${meta.cwd || 'N/A'}\` |`);
   md.push(`| CLI version / Provider | \`${meta.cliVersion || 'N/A'}\` / \`${meta.modelProvider || 'N/A'}\` |`);
-  md.push(`| Số file rollout đã gộp | ${run.sources.length} |`);
-  md.push(`| Số lượt User | ${turns.length} |`);
-  md.push(`| Số phản hồi chính (\`final_answer\`) | ${totalAssistantMsgs} |`);
-  md.push(`| Commentary trung gian (đã lược) | ${totalCommentary} |`);
-  md.push(`| Tổng bước tool call | ${totalToolCalls} |`);
+  md.push(`| Merged rollout files | ${run.sources.length} |`);
+  md.push(`| User Turns | ${turns.length} |`);
+  md.push(`| Primary Responses (\`final_answer\`) | ${totalAssistantMsgs} |`);
+  md.push(`| Intermediate commentary (omitted) | ${totalCommentary} |`);
+  md.push(`| Total Tool Calls | ${totalToolCalls} |`);
   if (tokenSummary) {
-    md.push(`| Tokens cộng dồn (input / cached / output) | ${fmtNum(tokenSummary.input)} / ${fmtNum(tokenSummary.cached)} / ${fmtNum(tokenSummary.output)} |`);
+    md.push(`| Cumulative tokens (input / cached / output) | ${fmtNum(tokenSummary.input)} / ${fmtNum(tokenSummary.cached)} / ${fmtNum(tokenSummary.output)} |`);
   }
-  md.push(`| Nguồn | ${run.sources.map((s) => `\`${s}\``).join('<br>')} |`);
+  md.push(`| Source | ${run.sources.map((s) => `\`${s}\``).join('<br>')} |`);
   md.push('');
   md.push('---');
   md.push('');
 
   turns.forEach((t, idx) => {
-    md.push(`## Lượt ${idx + 1} — User (${formatDateTime(t.timestamp)})`);
+    md.push(`## Turn ${idx + 1} — User (${formatDateTime(t.timestamp)})`);
     md.push('');
     md.push(t.user);
     md.push('');
     if (t.responses.length === 0) {
-      md.push('### Phản hồi Codex');
+      md.push('### Codex Response');
       md.push('');
-      md.push('*(Không có `final_answer` trong rollout ở lượt này — có thể bị ngắt hoặc chỉ có `commentary`.)*');
+      md.push('*(No `final_answer` recorded in the rollout for this turn — interrupted or commentary-only.)*');
       md.push('');
     } else {
       t.responses.forEach((r, rIdx) => {
         const suffix = t.responses.length > 1 ? ` (${rIdx + 1}/${t.responses.length})` : '';
-        md.push(`### Phản hồi Codex${suffix}`);
+        md.push(`### Codex Response${suffix}`);
         md.push('');
         md.push(r.text);
         md.push('');

@@ -1,104 +1,104 @@
-# Cẩm nang thực chiến Agentic Coding (AI Engineer Playbook)
+# Agentic Coding Playbook (AI Engineer Field Guide)
 
-Chắt lọc trực tiếp từ các lượt chạy thực tế trên **Codex**, **Antigravity** và **Cursor** giai đoạn 19–24/12/2026. Mọi kết luận đều bám vào số liệu đo từ báo cáo và benchmark trong kho này.
-
----
-
-## 1. Kiến trúc Context & Progressive Disclosure 3 tầng
-
-Nạp tất cả rule, skill và schema MCP vào mọi lượt chat khiến context loãng, vượt trần ngân sách customization (20.000 token ở Antigravity) và làm giảm khả năng tự chọn skill.
-
-**Mô hình 3 tầng đã kiểm chứng:**
-1. **Tầng 1 — Lõi mỏng toàn cục (`AGENTS.md`):** chỉ giữ các luật bất biến, ngưỡng cứng và con trỏ on-demand.
-   - Đã giảm từ `10.342 B (~4.478 tok)` → **`3.507 B (~1.562 tok)`** (`-66.1%`), rồi tối ưu thêm sang thin DSL có cảnh báo khi vượt `2.500 B`.
-   - `workflows.md` giảm từ `22.799 B` → **`1.209 B`** (`-94.7%`).
-   - Nghiệm thu `exp7` giữ nguyên Top-1 chọn skill **`40/40 (100%)`** và định tuyến rule pointer **`10/10 (100%)`**.
-2. **Tầng 2 — Rule & Skill nạp theo nhu cầu (`rules/*.md`, `SKILL.md`):** chỉ mở khi tác vụ khớp.
-   - Tách `references/` cho 3 skill nặng: `humanizer` (`-74,3%`), `emil-design-eng` (`-78,9%`), `diagram-design` (`-75,6%`).
-   - Giữ **1 canonical skill owner** cho mỗi process chính để triệt tiêu xung đột (`duplicateGroups: 122 → 1`).
-3. **Tầng 3 — Dọn bloat plugin/MCP:**
-   - Tắt mềm plugin không dùng ở Antigravity WSL (`canva`, `cloudflare`, `gemini-api`, `clerk`, `railway`, v.v.) đưa ngân sách từ vượt trần 20k xuống **`~4.685 / 20.000 token`** (`enabledPluginSkills: 36 → 14`).
-   - Cursor chỉ bật **7–8 MCP cốt lõi** (từ `23/23`), tắt schema nặng không cần thiết mặc định.
+Distilled from real optimization runs across **Codex**, **Antigravity**, and **Cursor** from Dec 19–24, 2026. Every recommendation is backed by numbers recorded in the reports and benchmark suite in this repository.
 
 ---
 
-## 2. Thực nghiệm kiến trúc Agentic Workflow
+## 1. 3-Tier Context Architecture & Progressive Disclosure
 
-Từ bộ kiểm chứng tái lập [`benchmarks/workflow-verification-benchmark/`](../benchmarks/workflow-verification-benchmark/results/summary.md):
+Loading every rule, skill, and MCP schema into every chat turn dilutes context, overflows customization budgets (20,000 tokens in Antigravity), and degrades skill selection accuracy.
 
-### 2.1. Độ gắn kết thư mục (`webapp-micro` 2 file/folder vs `webapp-cohesive` 3 folder)
-| Chỉ số | `webapp-micro` (8 folder × 2 file) | `webapp-cohesive` (3 folder) |
+**Verified 3-tier model:**
+1. **Tier 1 — Thin global core (`AGENTS.md`):** keeps only invariants, hard thresholds, and on-demand pointers.
+   - Reduced from `10,342 B (~4,478 tok)` → **`3,507 B (~1,562 tok)`** (`-66.1%`), then further compressed into a thin DSL with a warning threshold at `2,500 B`.
+   - `workflows.md` dropped from `22,799 B` → **`1,209 B`** (`-94.7%`).
+   - `exp7` verification kept Top-1 skill selection at **`40/40 (100%)`** and rule-pointer routing at **`10/10 (100%)`**.
+2. **Tier 2 — On-demand rules and skills (`rules/*.md`, `SKILL.md`):** opened only when the task matches.
+   - Split `references/` out of 3 heavy skills: `humanizer` (`-74.3%`), `emil-design-eng` (`-78.9%`), `diagram-design` (`-75.6%`).
+   - Kept **1 canonical skill owner** per major process to eliminate conflicts (`duplicateGroups: 122 → 1`).
+3. **Tier 3 — Trim plugin and MCP bloat:**
+   - Soft-disabled unused plugins in Antigravity WSL (`canva`, `cloudflare`, `gemini-api`, `clerk`, `railway`, etc.), lowering the budget from over 20k to **`~4,685 / 20,000 tok`** (`enabledPluginSkills: 36 → 14`).
+   - Cursor enables only **7–8 core MCP servers** (down from `23/23`), disabling heavy unused schemas by default.
+
+---
+
+## 2. Empirical Agentic Workflow Findings
+
+From the reproducible suite [`benchmarks/workflow-verification-benchmark/`](../benchmarks/workflow-verification-benchmark/results/summary.md):
+
+### 2.1. Folder Cohesion (`webapp-micro` 2 files/folder vs. `webapp-cohesive` 3 folders)
+| Metric | `webapp-micro` (8 folders × 2 files) | `webapp-cohesive` (3 folders) |
 |---|---:|---:|
-| Cạnh phụ thuộc cắt ngang folder | 8 / 10 (**80.0%**) | 2 / 7 (**28.6%**) |
-| Cross-module Recall@3 (BM25 local RAG) | 36.1% | **66.7%** |
-| Cross-module Precision@3 (khi thêm contract + deps) | 33.3% | **61.1%** |
+| Cross-folder dependency edges | 8 / 10 (**80.0%**) | 2 / 7 (**28.6%**) |
+| Cross-module Recall@3 (local BM25 RAG) | 36.1% | **66.7%** |
+| Cross-module Precision@3 (with contract + deps) | 33.3% | **61.1%** |
 
-### 2.2. Fault Injection (6 lỗi tích hợp chéo chạy thật)
-- **Unit test cục bộ PASS: 6/6** nhưng **Integration test FAIL: 6/6** (**5/6 lỗi im lặng**, không crash runtime).
-- `GLOBAL_RULES + CHANGELOG_COMPACT + MEMORY` chỉ đủ thông tin bắt **1/6 lỗi** (tỷ lệ mù **83.3%**).
-- `GLOBAL_RULES + CHANGELOG_DETAILED` bắt **6/6**, nhưng tốn context gần gấp 3 (`187` vs `71` token/module).
-- **Khóa `contracts/contracts.mjs` trước khi code chặn ngay 6/6 lỗi.**
+### 2.2. Fault Injection (6 real cross-module integration faults)
+- **Local unit tests PASS: 6/6**, yet **integration tests FAIL: 6/6** (**5/6 silent failures** with no runtime crash).
+- `GLOBAL_RULES + CHANGELOG_COMPACT + MEMORY` caught only **1/6 faults** (**83.3%** blind spot).
+- `GLOBAL_RULES + CHANGELOG_DETAILED` caught **6/6**, at nearly 3× the context cost (`187` vs. `71` tokens/module).
+- **Locking `contracts/contracts.mjs` before coding blocked 6/6 faults immediately.**
 
-### 2.3. Quy mô N & Độ mịn thư mục (Exp3 hiệu chuẩn từ Exp1–Exp2)
-- Với `N = 64` modules (cache 80%), `Single-Context` tốn `409.434 tok`, `Seq-Reset (Compact)` tốn `116.364 tok`, `Subagent (Contract+DAG)` tốn **`99.429 tok`** và chỉ mất `19` vòng thay vì `65`.
-- Ở `N ≤ 16`, `Seq-Reset` gọn và ít overhead hơn; ở `N = 64` file cố định, chia **2 file/folder** có overhead `6.65x` (cross-edge `85.0%`), trong khi **8 file/folder** giảm overhead còn **`1.28x`** (cross-edge `44.7%`).
+### 2.3. Scale `N` & Folder Granularity (Exp3 calibrated from Exp1–Exp2)
+- At `N = 64` modules (80% cache hit), `Single-Context` consumes `409,434 tok`, `Seq-Reset (Compact)` consumes `116,364 tok`, and `Subagent (Contract+DAG)` consumes **`99,429 tok`** in `19` rounds instead of `65`.
+- For `N <= 16`, `Seq-Reset` stays simpler with lower overhead. At a fixed 64 files, **2 files/folder** incurs `6.65x` overhead (`85.0%` cross-edges), whereas **8 files/folder** drops overhead to **`1.28x`** (`44.7%` cross-edges).
 
-> **Bài học cốt lõi:** Không chia quá vụn (2 file/folder) cũng không dồn 1 context vô tận. Điểm ngọt mặc định là **module gắn kết 4–8 file + khóa `contracts/` & test trước + reset context sau mỗi module**.
+> **Core takeaway:** Avoid both micro-folders (2 files/folder) and unbounded single-context chats. The default sweet spot is **cohesive 4–8 file modules + locked `contracts/` and tests first + context reset per module**.
 
 ---
 
-## 3. Điều phối đa client (Codex + Antigravity + Cursor)
+## 3. Multi-Client Orchestration (Codex + Antigravity + Cursor)
 
-Từ [`hybrid-3client-adoption-2026-12-24.md`](../reports/hybrid-3client-adoption-2026-12-24.md):
+From [`hybrid-3client-adoption-2026-12-24.md`](../reports/hybrid-3client-adoption-2026-12-24.md):
 
-| Chính sách (12 kịch bản portfolio) | Tổng tokens | Tổng vòng chờ | Lỗi tích hợp dự kiến | Nguy cơ đè file |
+| Policy (12 portfolio scenarios) | Total Tokens | Total Wait Rounds | Expected Defects | File Collision Risk |
 |---|---:|---:|---:|---:|
-| Baseline A: Micro Seq-Reset (2 file/folder) | 1.106.433 | 624 | 71.94 | 0 |
-| Baseline B: 3 client luôn song song chung repo | 689.682 | 140 | 17.50 | 5 |
-| **Hệ thống mới (`route-hybrid-workflow.mjs`)** | **553.689** | **152** | **5.03** | **0** |
+| Baseline A: Micro Seq-Reset (2 files/folder) | 1,106,433 | 624 | 71.94 | 0 |
+| Baseline B: 3 clients always parallel on same repo | 689,682 | 140 | 17.50 | 5 |
+| **New router (`route-hybrid-workflow.mjs`)** | **553,689** | **152** | **5.03** | **0** |
 
-- Tiết kiệm **`-50.0%` tokens**, **`-75.6%` vòng chờ**, **`-93.0%` lỗi dự kiến** so với Micro Seq-Reset.
-- Định tuyến chính xác **`12/12`**, chặn **`3/3`** ca song song nguy hiểm.
+- Saves **`-50.0%` tokens**, **`-75.6%` wait rounds**, and **`-93.0%` expected defects** versus Micro Seq-Reset.
+- Routes **`12/12`** scenarios accurately and blocks **`3/3`** unsafe parallel runs.
 
-**4 nguyên tắc điều phối:**
-1. **Mặc định `hybrid-seq`:** 1 agent chính làm theo module 4–8 file, bàn giao qua `.agent-handoff.md`.
-2. **Router tự đo (`route-hybrid-workflow.mjs`):** tự quét `gitChurn`, dựng đồ thị import JS/TS + Python (Tarjan SCC), kiểm contract test và telemetry trước khi đề xuất `single-client-subagent` hoặc `3-client-parallel-worktree`.
-3. **Handoff chống khóa cứng client:** giao việc theo **vai trò + chuỗi `fallback`** (không gắn cứng 1 client duy nhất), hỗ trợ takeover khi 1 client vắng mặt.
-4. **Orchestrator 2 pha & phân tầng model:** Plan (read-only) → Execute; Scout (model nhẹ: search/triage/lint), Builder (module đã khóa contract), Architect (plan/contracts/review).
-
----
-
-## 4. Kỷ luật chất lượng & Vòng lặp tự học
-
-- **Thang bằng chứng M1–M4:**
-  - `M1`: diff / cấu trúc hợp lệ.
-  - `M2`: unit / integration / contract test PASS (mock tối đa chỉ đạt M2).
-  - `M3`: chạy nghiệm thu thực tế trên client / runtime thật.
-  - `M4`: đo trước/sau cùng điều kiện (cùng trạng thái cache, cùng đầu vào).
-- **Fresh-Context Evaluator (fail-closed):** với thay đổi lớn hoặc UI, tách reviewer chỉ đọc ở context sạch, mặc định `FAIL` nếu thiếu bằng chứng.
-- **Bộ 24 ca hồi quy & `auto-regression-loop.mjs`:**
-  - Bug sản phẩm → luôn thêm regression test + control test (tái hiện trước khi sửa).
-  - Khi git history lặp `fix`/`revert` `>= 2` lần (kiểm bằng hunk-overlap) hoặc người dùng phải yêu cầu chỉnh sửa `> 2` lần → dừng retry mù, phân loại `agent_regression` / `human_collaboration_needed` / `mixed`.
-- **Chống AI slop giao diện:** cài 5 nhóm mẫu tham chiếu thực chiến (`landing`, `form`, `dashboard`, `store`, `docs`) và yêu cầu ảnh/URL mẫu khi gu thẩm mỹ là nút thắt.
-- **Cổng điều phối 1 điểm (`agent-ops.mjs`):** gom `status | route | handoff | loop | rollback | profile | sync-telemetry | log-run` để agent tự chọn lệnh thay vì bắt user nhớ nhiều lệnh rời.
+**4 orchestration principles:**
+1. **Default to `hybrid-seq`:** one primary agent works through 4–8 file modules and hands off via `.agent-handoff.md`.
+2. **Self-measuring router (`route-hybrid-workflow.mjs`):** inspects `gitChurn`, builds JS/TS + Python import graphs (Tarjan SCC), verifies contract tests, and checks telemetry before recommending `single-client-subagent` or `3-client-parallel-worktree`.
+3. **Client-agnostic handoff:** assign steps by **role + `fallback` chain** (never hard-pin a single client) so takeovers succeed when a client is unavailable.
+4. **2-phase orchestrator & model tiering:** Plan (read-only) → Execute; `Scout` (light model for search/triage/lint), `Builder` (locked modules), `Architect` (plan/contracts/review).
 
 ---
 
-## 5. Tối ưu Logistics (Chi phí / Tốc độ / Độ chính xác)
+## 4. Quality Discipline & Closed Feedback Loops
 
-5 đòn bẩy đã được đưa vào hệ thống ([phiên Anti 04](../runs/antigravity/04-2026-12-24-agentic-coding-innovation-evaluation.md)):
-1. **Giữ Prompt Cache ổn định:** đặt rule/contract tĩnh ở đầu prompt, nén `AGENTS.md` (cảnh báo khi > 2.500 B).
-2. **Cắt schema MCP nặng:** tắt mặc định các MCP không dùng thường xuyên ở từng client.
-3. **Phân tầng model (`modelTierPlan`):** không dùng model đắt nhất cho việc đọc lướt/lint/tìm kiếm.
-4. **Hunk-overlap & Anti-FP:** tránh báo động giả khi quét git churn và regression loop.
-5. **Telemetry xuyên WSL↔Windows (`telemetry-store.mjs`):** ghi thống nhất vào `state/telemetry.jsonl` để router ra quyết định dựa trên dữ liệu chạy thật.
+- **M1–M4 evidence ladder:**
+  - `M1`: valid diff or re-read structure.
+  - `M2`: unit, integration, or contract tests PASS (mocks cap at M2).
+  - `M3`: verified live on the actual client or target runtime.
+  - `M4`: before/after measurement under identical conditions (same cache state, same inputs).
+- **Fresh-Context Evaluator (fail-closed):** for large changes (`>= 10` files), UI changes, or releases, isolate a read-only reviewer in a clean context that defaults to `FAIL` when evidence is missing.
+- **24 regression cases & `auto-regression-loop.mjs`:**
+  - Every product bug adds a regression test plus a control test (reproduce before fixing).
+  - When git history repeats `fix`/`revert` `>= 2` times (verified with hunk-overlap) or the user requests revisions `> 2` times, stop blind retries and classify as `agent_regression`, `human_collaboration_needed`, or `mixed`.
+- **Preventing UI AI slop:** install 5 practical web reference groups (`landing`, `form`, `dashboard`, `store`, `docs`) and request reference screenshots/URLs when visual taste is the bottleneck.
+- **Single-entrypoint dispatcher (`agent-ops.mjs`):** combines `status | route | handoff | loop | rollback | profile | sync-telemetry | log-run` so agents pick the right command without requiring users to memorize separate scripts.
 
 ---
 
-## 6. Anti-patterns cần tránh
+## 5. Logistics Optimization (Cost / Speed / Accuracy)
 
-1. **Chạy 30 bot song song qua đêm không khóa contract/worktree:** dễ tạo nợ tích hợp khổng lồ và race condition đè file.
-2. **Micro-folder 2 file + compact changelog:** tạo tới `80%` cạnh chéo và làm agent mù `5/6` lỗi im lặng dù unit test vẫn pass.
-3. **Cài nhiều skill/MCP với tâm lý "càng nhiều càng mạnh":** gây vượt trần token metadata, làm model không chọn được skill đúng và sinh UI/văn phong AI slop.
-4. **Nhầm `exit=0` hoặc ghi file thành công với M3:** phải kiểm tra lại nội dung đọc được và hành vi nạp thực tế trên đúng client (bài học cài nhầm `skills.json` sang Windows trong khi Antigravity chạy ở WSL).
-5. **Sửa đổi mù quáng khi chưa có mốc đo:** luôn tạo backup private + SHA-256 + `restore.mjs --check` trước khi dọn hoặc đồng bộ hệ sinh thái.
+5 levers implemented in the system ([Antigravity run 04](../runs/antigravity/04-2026-12-24-agentic-coding-innovation-evaluation.md)):
+1. **Preserve Prompt Cache:** keep static rules and contracts at the prompt head; warn when `AGENTS.md` exceeds `2,500 B`.
+2. **Trim heavy MCP schemas:** disable infrequently used MCP servers per client by default.
+3. **Model tiering (`modelTierPlan`):** avoid using the most expensive model for skimming, linting, or file searches.
+4. **Hunk-overlap & anti-false-positive checks:** avoid noisy alerts when scanning git churn and regression loops.
+5. **Cross-WSL/Windows telemetry (`telemetry-store.mjs`):** unify metrics in `state/telemetry.jsonl` so routing decisions use real execution data.
+
+---
+
+## 6. Anti-Patterns to Avoid
+
+1. **Running 30 parallel bots overnight without locked contracts or worktrees:** creates large integration debt and file-overwrite races.
+2. **2-file micro-folders with compact changelogs:** drives cross-folder edges to `80%` and blinds the agent to `5/6` silent integration failures even when unit tests pass.
+3. **Installing skills and MCPs on a "more is better" mindset:** overflows metadata token budgets, degrades skill selection, and produces generic AI-slop output.
+4. **Mistaking `exit=0` or a successful file write for M3:** always verify readable output and real loading behavior on the target client (lesson from writing `skills.json` to Windows while Antigravity ran in WSL).
+5. **Blind edits without a baseline:** always capture a private backup + SHA-256 + `restore.mjs --check` before sweeping or syncing the ecosystem.

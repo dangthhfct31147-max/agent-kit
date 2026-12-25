@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-labelledby="hero-title hero-desc">
-  <title id="hero-title">optimizing-agentic-coding</title>
-  <desc id="hero-desc">Kiến trúc ngữ cảnh 3 tầng, điều phối lai đa client và bộ kiểm chứng thực nghiệm cho Antigravity, Codex và Cursor.</desc>
+  <title id="hero-title">agent-kit</title>
+  <desc id="hero-desc">3-tier context architecture, multi-client hybrid routing, and reproducible benchmarks for AI Engineers working across Antigravity, Codex, and Cursor.</desc>
   <defs>
     <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
       <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#334155" stroke-width="1" opacity="0.16" />
@@ -33,10 +33,11 @@
     <circle cx="72" cy="62" r="4" fill="#38BDF8" />
     <text x="84" y="66" class="mono" font-size="11.5" font-weight="600" letter-spacing="0.8" fill="#38BDF8">AGENTIC CODING ENGINEERING · 2026</text>
 
-    <text x="56" y="130" class="sans" font-size="40" font-weight="700" letter-spacing="-0.6" fill="#F8FAFC">optimizing-agentic-coding</text>
+    <text x="56" y="132" class="sans" font-size="46" font-weight="700" letter-spacing="-0.8" fill="#F8FAFC">agent-kit</text>
+    <text x="274" y="128" class="mono" font-size="13" font-weight="500" fill="#64748B">/ optimizing-agentic-coding</text>
 
-    <text x="56" y="172" class="sans" font-size="16" font-weight="400" fill="#CBD5E1">Kiến trúc ngữ cảnh 3 tầng, điều phối lai đa client</text>
-    <text x="56" y="198" class="sans" font-size="16" font-weight="400" fill="#CBD5E1">và bộ kiểm chứng thực nghiệm cho AI Engineer</text>
+    <text x="56" y="174" class="sans" font-size="16" font-weight="400" fill="#CBD5E1">3-tier context architecture, multi-client hybrid routing,</text>
+    <text x="56" y="200" class="sans" font-size="16" font-weight="400" fill="#CBD5E1">and reproducible benchmarks for AI Engineers</text>
 
     <!-- Bottom pills -->
     <g transform="translate(56, 238)">
@@ -61,36 +62,32 @@
     <line x1="696" y1="48" x2="696" y2="272" stroke="#1E293B" stroke-width="1" />
 
     <!-- Right column: 2x2 metric cards -->
-    <!-- Card 1 -->
     <g transform="translate(720, 48)">
       <rect x="0" y="0" width="204" height="104" rx="12" fill="#111C30" stroke="#1E293B" stroke-width="1" />
       <text x="18" y="42" class="sans" font-size="30" font-weight="700" fill="#38BDF8">-50.0%</text>
-      <text x="18" y="66" class="sans" font-size="13" font-weight="600" fill="#E2E8F0">Tokens tiêu thụ</text>
-      <text x="18" y="86" class="mono" font-size="10.5" fill="#94A3B8">route-hybrid (12 kịch bản)</text>
+      <text x="18" y="66" class="sans" font-size="13" font-weight="600" fill="#E2E8F0">Token Consumption</text>
+      <text x="18" y="86" class="mono" font-size="10.5" fill="#94A3B8">route-hybrid (12 scenarios)</text>
     </g>
 
-    <!-- Card 2 -->
     <g transform="translate(940, 48)">
       <rect x="0" y="0" width="204" height="104" rx="12" fill="#111C30" stroke="#1E293B" stroke-width="1" />
       <text x="18" y="42" class="sans" font-size="30" font-weight="700" fill="#34D399">-93.0%</text>
-      <text x="18" y="66" class="sans" font-size="13" font-weight="600" fill="#E2E8F0">Lỗi tích hợp dự kiến</text>
-      <text x="18" y="86" class="mono" font-size="10.5" fill="#94A3B8">71.94 → 5.03 so với Micro</text>
+      <text x="18" y="66" class="sans" font-size="13" font-weight="600" fill="#E2E8F0">Expected Defects</text>
+      <text x="18" y="86" class="mono" font-size="10.5" fill="#94A3B8">71.94 → 5.03 vs Micro</text>
     </g>
 
-    <!-- Card 3 -->
     <g transform="translate(720, 168)">
       <rect x="0" y="0" width="204" height="104" rx="12" fill="#111C30" stroke="#1E293B" stroke-width="1" />
       <text x="18" y="42" class="sans" font-size="30" font-weight="700" fill="#A78BFA">-80.0%</text>
-      <text x="18" y="66" class="sans" font-size="13" font-weight="600" fill="#E2E8F0">Metadata skill</text>
-      <text x="18" y="86" class="mono" font-size="10.5" fill="#94A3B8">138.465 → 27.625 ký tự</text>
+      <text x="18" y="66" class="sans" font-size="13" font-weight="600" fill="#E2E8F0">Skill Metadata</text>
+      <text x="18" y="86" class="mono" font-size="10.5" fill="#94A3B8">138,465 → 27,625 chars</text>
     </g>
 
-    <!-- Card 4 -->
     <g transform="translate(940, 168)">
       <rect x="0" y="0" width="204" height="104" rx="12" fill="#111C30" stroke="#1E293B" stroke-width="1" />
       <text x="18" y="42" class="sans" font-size="30" font-weight="700" fill="#FBBF24">6 / 6</text>
-      <text x="18" y="66" class="sans" font-size="13" font-weight="600" fill="#E2E8F0">Lỗi chéo bị chặn</text>
-      <text x="18" y="86" class="mono" font-size="10.5" fill="#94A3B8">Khóa contracts.mjs (0% mù)</text>
+      <text x="18" y="66" class="sans" font-size="13" font-weight="600" fill="#E2E8F0">Cross-Module Faults</text>
+      <text x="18" y="86" class="mono" font-size="10.5" fill="#94A3B8">Blocked via contracts.mjs</text>
     </g>
   </g>
 

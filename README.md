@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/hero-banner.svg" alt="optimizing-agentic-coding — Kiến trúc tối ưu Agentic Coding cho Antigravity, Codex và Cursor" width="100%" />
+  <img src="assets/hero-banner.svg" alt="agent-kit — Agentic Coding architecture, routing, and benchmarks for Antigravity, Codex, and Cursor" width="100%" />
 </p>
 
 <p align="center">
@@ -13,154 +13,155 @@
 </p>
 
 <p align="center">
-  <a href="#chức-năng-ưu-việt">Chức năng ưu việt</a> ·
-  <a href="#kiến-trúc-vận-hành">Kiến trúc</a> ·
-  <a href="#kết-quả-thực-đo">Kết quả thực đo</a> ·
-  <a href="#cách-sử-dụng">Cách sử dụng</a> ·
-  <a href="#cấu-trúc-kho-lưu-trữ">Cấu trúc kho</a> ·
-  <a href="#an-toàn-và-khả-năng-tái-lập">An toàn</a>
+  <a href="#standout-capabilities">Standout Capabilities</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#measured-results">Measured Results</a> ·
+  <a href="#usage">Usage</a> ·
+  <a href="#repository-structure">Repository Structure</a> ·
+  <a href="#safety-and-reproducibility">Safety</a> ·
+  <a href="#contributing-and-license">License</a>
 </p>
 
 ---
 
-Kho lưu trữ, chuẩn hóa và kiểm chứng thực nghiệm các lượt tối ưu hệ thống **Agentic Coding** giai đoạn **19–24/12/2026** giữa **Codex**, **Antigravity** và **Cursor**. Repo đóng gói 4 thành phần dùng được ngay cho công việc AI Engineer: cẩm nang thực chiến, bộ CLI thuần Node.js (0 dependency), benchmark tái lập được và snapshot cấu hình đã lọc secret.
+**`agent-kit`** (originating from the `optimizing-agentic-coding` workspace) archives, standardizes, and empirically verifies agentic coding optimization runs from **Dec 19–24, 2026** across **Codex**, **Antigravity**, and **Cursor**. It packages four artifacts AI Engineers can put to work immediately: a field playbook, zero-dependency Node.js CLI tools, a reproducible benchmark suite, and a redacted configuration snapshot.
 
-## Chức năng ưu việt
+## Standout Capabilities
 
-| Năng lực | Vấn đề giải quyết | Kết quả chính | Công cụ / Tài liệu |
+| Capability | Problem Addressed | Key Measured Outcome | Tool / Reference |
 |---|---|---|---|
-| Context 3 tầng | Vượt trần token metadata, giảm chọn đúng skill | `AGENTS.md` `-66.1%`, `workflows.md` `-94.7%`, Top-1 skill `40/40` | [`docs/PLAYBOOK.md`](docs/PLAYBOOK.md) |
-| Router đa client tự đo | Chia module vụn hoặc chạy song song đè file | `-50.0%` tokens, `-93.0%` lỗi dự kiến, chặn `3/3` ca nguy hiểm | [`route-hybrid-workflow.mjs`](snapshots/agent-tooling-2026-12-24/tools/route-hybrid-workflow.mjs) |
-| Cổng điều phối 1 điểm | Phải nhớ nhiều script rời trên WSL và Windows | 9 lệnh trong 1 CLI; mặc định dry-run khi có ghi | [`agent-ops.mjs`](snapshots/agent-tooling-2026-12-24/tools/agent-ops.mjs) |
-| Contract-First & 2 pha | Lỗi tích hợp im lặng lọt qua unit test cục bộ | `contracts.mjs` chặn `6/6` lỗi chéo (thay vì mù `5/6`) | [`benchmark`](benchmarks/workflow-verification-benchmark/results/summary.md) |
-| Vòng lặp lỗi & M1–M4 | Agent thử-sai lặp lại hoặc báo PASS bằng mock | Phân loại kỹ thuật / con người, 24 ca hồi quy, Gate chỉ đọc | [`auto-regression-loop.mjs`](snapshots/agent-tooling-2026-12-24/tools/auto-regression-loop.mjs) |
-| Handoff & Project Harness | Khóa cứng 1 client khi hết quota hoặc phiên dài | Vai trò + `fallback`, `feature_list.json` fail-closed, 3-strike | [`project-harness/`](snapshots/agent-tooling-2026-12-24/templates/project-harness/README.md) |
+| 3-Tier Context Architecture | Token budget truncation and diluted skill selection | `AGENTS.md` `-66.1%`, `workflows.md` `-94.7%`, Top-1 skill `40/40` | [`docs/PLAYBOOK.md`](docs/PLAYBOOK.md) |
+| Self-Measuring Multi-Client Router | Over-fragmented folders or conflicting parallel edits | `-50.0%` tokens, `-93.0%` expected defects, `3/3` risky runs blocked | [`route-hybrid-workflow.mjs`](snapshots/agent-tooling-2026-12-24/tools/route-hybrid-workflow.mjs) |
+| Unified `agent-ops.mjs` Entrypoint | Scattered scripts across WSL and Windows | 9 commands in 1 CLI; dry-run by default for writes | [`agent-ops.mjs`](snapshots/agent-tooling-2026-12-24/tools/agent-ops.mjs) |
+| Contract-First & 2-Phase Orchestrator | Silent integration bugs slipping past local unit tests | `contracts.mjs` blocks `6/6` cross-module faults (`5/6` silent) | [`benchmark`](benchmarks/workflow-verification-benchmark/results/summary.md) |
+| Regression Loop & M1–M4 Verification | Blind retry loops and mock-based false PASS reports | Technical vs. human triage, 24 regression cases, read-only gate | [`auto-regression-loop.mjs`](snapshots/agent-tooling-2026-12-24/tools/auto-regression-loop.mjs) |
+| Handoff & Zero-Dep Project Harness | Single-client lock-in on quota limits or long runs | Role + `fallback` handoff, fail-closed `feature_list.json`, 3-strike | [`project-harness/`](snapshots/agent-tooling-2026-12-24/templates/project-harness/README.md) |
 
-### 1. Kiến trúc Context 3 tầng (Progressive Disclosure)
-- Lõi toàn cục `AGENTS.md` chỉ giữ luật bất biến và con trỏ on-demand (`10.342 B → 3.507 B`, `-66,1%`), `workflows.md` giảm `22.799 B → 1.209 B` (`-94,7%`).
-- Rule và `SKILL.md` nặng được tách sang `references/` (giảm `-74,3%` đến `-78,9%` dung lượng tầng 2).
-- Manifest skill trên 6 root giảm `420 → 116 → 114` (`-72%`), `duplicateGroups` giảm `122 → 1` (`-99%`).
-- Nghiệm thu `exp7` giữ nguyên Top-1 chọn skill `40/40 (100%)`, định tuyến rule `10/10 (100%)` và đưa ngân sách plugin Antigravity WSL xuống `~4.685 / 20.000 tok`.
+### 1. 3-Tier Context Architecture (Progressive Disclosure)
+- The global core `AGENTS.md` holds only invariants and on-demand pointers (`10,342 B → 3,507 B`, `-66.1%`). `workflows.md` dropped from `22,799 B → 1,209 B` (`-94.7%`).
+- Heavy rules and `SKILL.md` files split detailed material into `references/` (`-74.3%` to `-78.9%` tier-2 size reduction).
+- Skill manifests across 6 roots dropped from `420 → 116 → 114` (`-72%`), and `duplicateGroups` dropped from `122 → 1` (`-99%`).
+- Post-adoption evaluation (`exp7`) kept Top-1 skill selection at `40/40 (100%)` and rule routing at `10/10 (100%)`, bringing Antigravity WSL plugin budget down to `~4,685 / 20,000 tok`.
 
-### 2. Bộ định tuyến đa client tự đo (`route-hybrid-workflow.mjs`)
-- Tự quét `gitChurn` 14 ngày, dựng đồ thị phụ thuộc JS/TS + Python (Tarjan SCC phát hiện chu trình, tính `dagWidth`), kiểm contract tests theo cơ chế fail-closed và đọc telemetry từ `state/telemetry.jsonl`.
-- Chọn chế độ chạy giữa `hybrid-seq` (mặc định, gom module gắn kết 4–8 file), `single-client-subagent` (khi `> 6` module, `churn < 15%`, `dagWidth >= 2`) và `multi-client-parallel-worktree` (đủ 4 khóa cứng: contract đóng băng, mỗi client 1 git worktree riêng, không chồng file, 1 Integrator duy nhất).
-- Hỗ trợ xử lý client vắng mặt qua `--available-clients` và `--exclude-clients`. Trên 12 kịch bản portfolio, router định tuyến đúng `12/12` và chặn `3/3` ca song song nguy hiểm.
+### 2. Self-Measuring Multi-Client Router (`route-hybrid-workflow.mjs`)
+- Measures 14-day `gitChurn`, builds a static JS/TS + Python dependency graph (Tarjan SCC cycle detection and `dagWidth`), runs contract tests fail-closed, and reads telemetry from `state/telemetry.jsonl`.
+- Selects between `hybrid-seq` (default, cohesive 4–8 file modules), `single-client-subagent` (`> 6` modules, `churn < 15%`, `dagWidth >= 2`), and `multi-client-parallel-worktree` (enforcing 4 hard locks: frozen contracts, separate git worktree per client, disjoint file ownership, and a single Integrator).
+- Handles unavailable clients via `--available-clients` and `--exclude-clients`. Across 12 portfolio scenarios, the router achieved `12/12` accuracy and blocked `3/3` unsafe parallel configurations.
 
-### 3. Cổng điều phối một điểm (`agent-ops.mjs`)
-- Hợp nhất 9 thao tác vận hành (`status`, `route`, `handoff`, `loop`, `rollback`, `profile`, `sync-telemetry`, `log-run`, `list-backups`) trong một file Node.js chạy cả WSL lẫn Windows.
-- Các lệnh chỉ đọc chạy trực tiếp ngay; các thao tác ghi như `rollback --apply` và `profile --apply` mặc định ở chế độ dry-run / `--check` và yêu cầu xác nhận trước khi áp dụng.
+### 3. Unified Entrypoint (`agent-ops.mjs`)
+- Consolidates 9 operations (`status`, `route`, `handoff`, `loop`, `rollback`, `profile`, `sync-telemetry`, `log-run`, `list-backups`) into a single Node.js script that runs on both WSL and Windows.
+- Read-only commands execute immediately. Mutating commands (`rollback --apply`, `profile --apply`) default to dry-run / `--check` and require explicit confirmation.
 
-### 4. Contract-First, Orchestrator 2 pha & Phân tầng model
-- Thực nghiệm Fault Injection trong repo ghi nhận `6/6` lỗi tích hợp chéo đều PASS unit test cục bộ nhưng FAIL integration test (`5/6` lỗi im lặng không crash). Compact changelog chỉ đủ bắt `1/6` lỗi; khóa `contracts/contracts.mjs` trước khi code chặn ngay `6/6`.
-- Tác vụ từ 3 file hoặc nhiều rủi ro tách thành **Pha 1 Plan (chỉ đọc) → Pha 2 Execute**, kết hợp phân tầng model `Scout` (tìm kiếm/lint) → `Builder` (code module đã khóa) → `Architect` (thiết kế/contract/review) để giữ ổn định Prompt Cache.
+### 4. Contract-First, 2-Phase Orchestrator & Model Tiering
+- In the fault-injection benchmark, `6/6` cross-module faults passed local unit tests while failing integration tests (`5/6` silently with no runtime crash). Compact changelogs caught only `1/6` faults; locking `contracts/contracts.mjs` first blocked `6/6`.
+- Tasks touching 3+ files or carrying cross-module risk split into **Phase 1: Plan (read-only) → Phase 2: Execute**, paired with model tiering (`Scout` for search/lint, `Builder` for locked modules, `Architect` for design/contracts/review) to preserve Prompt Cache stability.
 
-### 5. Tự đóng vòng lặp lỗi & Kiểm định M1–M4
-- `auto-regression-loop.mjs` kết hợp lịch sử `fix`/`revert` lặp (`>= 2` lần), Git hunk-overlap (`>= 3` lần sửa cùng vùng 15 dòng) và phản hồi chỉnh sửa lặp (`> 2` lần) để dừng thử-sai mù. Công cụ tách rõ `agent_regression` (xuất stub test ánh xạ 24 ca `codex-regression`) với `human_collaboration_needed` (ví dụ vấn đề thẩm mỹ UI cần ảnh/URL mẫu).
-- Thang bằng chứng **M1–M4** ([`check.mjs`](snapshots/agent-tooling-2026-12-24/tools/codex-regression/check.mjs)) chặn việc báo cáo PASS bằng giả lập (mock tối đa chỉ đạt M2). Thay đổi `>= 10` file, sửa UI hoặc release phải qua cổng **Fresh-Context Read-Only Evaluator** mặc định `FAIL`.
+### 5. Automated Regression Loop & M1–M4 Verification
+- `auto-regression-loop.mjs` combines repeated `fix`/`revert` commits (`>= 2`), Git hunk-overlap (`>= 3` edits to the same 15-line region), and repeated user revisions (`> 2`) to halt blind retries. It separates `agent_regression` (drafting test stubs mapped to 24 `codex-regression` cases) from `human_collaboration_needed` (for example, UI aesthetics requiring reference images or URLs).
+- The **M1–M4** evidence ladder ([`check.mjs`](snapshots/agent-tooling-2026-12-24/tools/codex-regression/check.mjs)) prevents mock runs from reporting a live PASS (mocks cap at M2). Changes affecting `>= 10` files, UI, or releases require a **Fresh-Context Read-Only Evaluator** defaulting to `FAIL`.
 
-### 6. Handoff chống khóa cứng client & Project Harness 0-dependency
-- `.agent-handoff.md` (<= 60 dòng) giao việc theo vai trò kèm chuỗi `fallback` thay vì gắn cứng một client duy nhất, cho phép tiếp quản công việc khi chuyển từ Antigravity sang Codex hoặc Cursor.
-- Bộ khởi tạo [`templates/project-harness/`](snapshots/agent-tooling-2026-12-24/templates/project-harness/README.md) cung cấp `AGENTS.md.template`, `feature_list.json` fail-closed, `init.sh`, `post-edit-check.mjs` và `ralph-runner.sh` có khóa nhánh `main`, tamper guard và mạch ngắt 3-strike.
+### 6. Client-Agnostic Handoff & Zero-Dependency Project Harness
+- `.agent-handoff.md` (`<= 60` lines) assigns steps by role and `fallback` chain rather than hard-pinning one client, supporting clean takeovers across Antigravity, Codex, and Cursor.
+- [`templates/project-harness/`](snapshots/agent-tooling-2026-12-24/templates/project-harness/README.md) provides `AGENTS.md.template`, fail-closed `feature_list.json`, `init.sh`, `post-edit-check.mjs`, and `ralph-runner.sh` with `main`-branch protection, tamper guards, and a 3-strike circuit breaker.
 
-## Kiến trúc vận hành
+## Architecture
 
 ```mermaid
 flowchart LR
-    DoD["Yêu cầu & DoD 4 dòng"] --> Plan["Pha 1: Plan chỉ đọc + agent-ops route"]
-    Plan --> Contract["Khóa contracts/ & Test"]
-    Contract --> Exec["Pha 2: Execute (hybrid-seq 4–8 file)"]
-    Exec --> Verify["Kiểm chứng M1–M4 & Evaluator chỉ đọc"]
+    DoD["Request & 4-Line DoD"] --> Plan["Phase 1: Read-Only Plan + agent-ops route"]
+    Plan --> Contract["Lock contracts/ & Tests"]
+    Contract --> Exec["Phase 2: Execute (hybrid-seq 4-8 files)"]
+    Exec --> Verify["M1-M4 Checks & Read-Only Evaluator"]
     Verify --> Handoff["Handoff / Telemetry"]
-    Exec -->|"Kẹt >= 2x / Lỗi lặp"| Loop["Re-plan hoặc agent-ops loop"]
+    Exec -->|"Stuck >= 2x / Repeated Fix"| Loop["Re-plan or agent-ops loop"]
     Loop --> Plan
 ```
 
-## Kết quả thực đo
+## Measured Results
 
-Số liệu trích trực tiếp từ các báo cáo nghiệm thu (22–24/12/2026) và [`benchmarks/workflow-verification-benchmark/results/summary.md`](benchmarks/workflow-verification-benchmark/results/summary.md):
+Figures taken directly from the Dec 22–24, 2026 acceptance reports and [`benchmarks/workflow-verification-benchmark/results/summary.md`](benchmarks/workflow-verification-benchmark/results/summary.md):
 
-| Hạng mục | Trước | Sau | Thay đổi |
+| Metric | Before | After | Change |
 |---|---:|---:|---:|
-| Manifest skill (6 root, `inventory.mjs`) | 420 | 116 → 114 | **-72%** |
-| Nhóm trùng tên (`duplicateGroups`) | 122 | 1 | **-99%** |
-| Metadata skill (`metadataChars`) | 138.465 | 27.625 | **-80%** |
-| `AGENTS.md` (lõi luôn nạp) | 10.342 B | 3.507 B | **-66.1%** |
-| `workflows.md` | 22.799 B | 1.209 B | **-94.7%** |
-| Ngân sách plugin Antigravity WSL | >20.000 tok (bị cắt) | ~4.685 / 20.000 tok | **Hết cắt budget** |
-| Chính sách `route-hybrid-workflow.mjs` (12 kịch bản) | 1.106.433 tok (Micro) | **553.689 tok** | **-50.0% tok, -93.0% lỗi dự kiến** |
-| Issues cấu hình (`inventory.mjs`) | 16 | **0** | **Sạch junction chết** |
-| Fault Injection (6 lỗi tích hợp chéo) | 1/6 (Compact log) | **6/6** (`contracts.mjs`) | **0% mù lỗi** |
+| Skill manifests (6 roots, `inventory.mjs`) | 420 | 116 → 114 | **-72%** |
+| Duplicate skill groups (`duplicateGroups`) | 122 | 1 | **-99%** |
+| Skill metadata (`metadataChars`) | 138,465 | 27,625 | **-80%** |
+| `AGENTS.md` (always-loaded core) | 10,342 B | 3,507 B | **-66.1%** |
+| `workflows.md` | 22,799 B | 1,209 B | **-94.7%** |
+| Antigravity WSL plugin budget | >20,000 tok (truncated) | ~4,685 / 20,000 tok | **No truncation** |
+| `route-hybrid-workflow.mjs` (12 scenarios) | 1,106,433 tok (Micro) | **553,689 tok** | **-50.0% tok, -93.0% defects** |
+| Config issues (`inventory.mjs`) | 16 | **0** | **Dead junctions removed** |
+| Fault injection (6 cross-module bugs) | 1/6 (Compact log) | **6/6** (`contracts.mjs`) | **0% blind spots** |
 
-## Cách sử dụng
+## Usage
 
-**Yêu cầu môi trường:** Node.js `v24+` và Git (0 external dependencies). Các lệnh dưới đây chạy đồng nhất trên WSL/Linux và Windows PowerShell.
+**Prerequisites:** Node.js `v24+` and Git (0 external dependencies). Commands work identically on WSL/Linux and Windows PowerShell.
 
-### 1. Tái lập bộ benchmark thực nghiệm
+### 1. Reproduce the Empirical Benchmark
 
-Chạy toàn bộ unit/integration test và 3 thí nghiệm (Exp1 token/DAG/BM25 RAG, Exp2 fault injection, Exp3 scale & granularity sweep):
+Run all unit/integration tests and the 3 experiments (Exp1 token/DAG/BM25 RAG, Exp2 fault injection, Exp3 scale and granularity sweep):
 
 ```bash
 cd benchmarks/workflow-verification-benchmark
 node --test tests/webapp.test.mjs && node run-all.mjs
 ```
 
-Kết quả được xuất ra [`benchmarks/workflow-verification-benchmark/results/summary.md`](benchmarks/workflow-verification-benchmark/results/summary.md) và `results/report.json`.
+Outputs are written to [`benchmarks/workflow-verification-benchmark/results/summary.md`](benchmarks/workflow-verification-benchmark/results/summary.md) and `results/report.json`.
 
-### 2. Điều phối hằng ngày qua `agent-ops.mjs`
+### 2. Daily Operations via `agent-ops.mjs`
 
-Chạy trực tiếp từ snapshot trong repo (hoặc thay đường dẫn bằng `~/.agent-tooling/tools/agent-ops.mjs` nếu đã cài hệ sinh thái toàn cục):
+Run directly from the repository snapshot (or substitute `~/.agent-tooling/tools/agent-ops.mjs` if installed globally):
 
 ```bash
 OPS=snapshots/agent-tooling-2026-12-24/tools/agent-ops.mjs
 
-# Xem danh sách lệnh và tham số
+# Show commands and flags
 node "$OPS" --help
 
-# Kiểm tra tiến độ repo (feature_list / task_plan / handoff / git)
+# Summarize repo progress (feature_list / task_plan / handoff / git)
 node "$OPS" status --repo .
 
-# Định tuyến workflow & đề xuất tầng model (hỗ trợ lọc client khả dụng)
+# Route workflow & suggest model tiers (supports filtering available clients)
 node "$OPS" route --repo . --exclude-clients codex
 
-# Phát hiện lỗi lặp git/hunk/chat để dừng thử-sai mù
+# Detect repeated git/hunk/chat loops to stop blind retries
 node "$OPS" loop --repo . --days 30
 
-# Xem hồ sơ MCP Cursor (mặc định chỉ đọc)
+# Inspect Cursor MCP profile (read-only by default)
 node "$OPS" profile show
 
-# Kiểm tra checkpoint bàn giao
+# Validate handoff checkpoint
 node "$OPS" handoff .agent-handoff.md
 ```
 
-| Lệnh | Mục đích | Chế độ mặc định |
+| Command | Purpose | Default Mode |
 |---|---|---|
-| `status` | Tổng hợp tiến độ sống từ `feature_list.json`, `task_plan.md`, `.agent-handoff.md`, `git status` | Read-only |
-| `route` | Đo `gitChurn`, dựng DAG, kiểm contract test, đề xuất chế độ chạy & `modelTierPlan` | Read-only |
-| `handoff` | Kiểm tra hợp lệ `.agent-handoff.md` và hỗ trợ `--resolve-for <client>` | Read-only |
-| `loop` | Quét `fix`/`revert` lặp, hunk-overlap và lịch sử chat; phân loại `agent_regression` / `human_collaboration_needed` | Read-only |
-| `list-backups` | Liệt kê các bản sao lưu có `restore.mjs` | Read-only |
-| `rollback` | Khôi phục từ bản backup | Dry-check (`--apply` cần xác nhận) |
-| `profile` | Xem hoặc đổi hồ sơ MCP Cursor (`coding`, `ui`, `deploy`, `full`) | Dry-run (`--apply` cần xác nhận) |
-| `sync-telemetry` | Đồng bộ metric ẩn danh từ Codex sessions vào `state/telemetry.jsonl` | Ghi telemetry |
-| `log-run` | Ghi nhanh 1 dòng kết quả chạy vào telemetry | Ghi telemetry |
+| `status` | Live progress summary from `feature_list.json`, `task_plan.md`, `.agent-handoff.md`, and `git status` | Read-only |
+| `route` | Measure `gitChurn`, build DAG, run contract checks, and recommend mode plus `modelTierPlan` | Read-only |
+| `handoff` | Validate `.agent-handoff.md` and resolve takeover via `--resolve-for <client>` | Read-only |
+| `loop` | Scan repeated `fix`/`revert` commits, hunk-overlap, and chat history; classify `agent_regression` vs. `human_collaboration_needed` | Read-only |
+| `list-backups` | List available backups containing `restore.mjs` | Read-only |
+| `rollback` | Restore from a backup snapshot | Dry-check (`--apply` needs confirmation) |
+| `profile` | View or switch Cursor MCP profiles (`coding`, `ui`, `deploy`, `full`) | Dry-run (`--apply` needs confirmation) |
+| `sync-telemetry` | Sync anonymized Codex session metrics into `state/telemetry.jsonl` | Writes telemetry |
+| `log-run` | Append a single run outcome record to telemetry | Writes telemetry |
 
-### 3. Giao việc cập nhật tính năng cho Agent theo chuẩn DoD
+### 3. Feature Updates with the 4-Line DoD Prompt
 
-Dùng khung 4 dòng ở đầu yêu cầu để agent chốt đúng phạm vi ngay từ pha Plan:
+Start large feature requests with a 4-line Definition of Done so the agent locks scope during Phase 1:
 
 ```text
-Mục tiêu: <đầu ra cụ thể trong repo nào>
-Phạm vi: <file/module được phép sửa>
-Xong khi: <lệnh test / verifier / luồng UI phải PASS>
-Ngoài phạm vi: <thứ không đụng tới>
+Goal: <specific output and target repository>
+Scope: <allowed files or modules>
+Done when: <tests, verifier command, or UI flow that must PASS>
+Out of scope: <files or behavior not to touch>
 ```
 
-Với tác vụ `>= 3` file, agent sẽ khảo sát chỉ đọc trước (Plan), khóa `contracts/` và test nếu chạm giao tiếp giữa module, sửa theo cụm 4–8 file, tự dừng khi kẹt `>= 2` lần cùng hướng và ghi `.agent-handoff.md` khi chuyển module hoặc đổi client.
+For changes spanning 3+ files, the agent plans read-only first, locks `contracts/` and tests when module boundaries change, edits in cohesive 4–8 file batches, stops to re-plan after 2 stuck attempts, and writes `.agent-handoff.md` when switching modules or clients.
 
-### 4. Khởi tạo Project Harness cho dự án mới
+### 4. Bootstrap Project Harness for a New Repository
 
-Sao chép mẫu 0-dependency từ snapshot sang repo đích:
+Copy the zero-dependency template into a target repository:
 
 ```bash
 TARGET_REPO=/path/to/your-repo
@@ -170,7 +171,7 @@ cp snapshots/agent-tooling-2026-12-24/templates/project-harness/feature_list.exa
 chmod +x "$TARGET_REPO/scripts/init.sh" "$TARGET_REPO/scripts/ralph-runner.sh"
 ```
 
-Các lệnh kiểm tra chuẩn trong repo đích:
+Run the standard harness checks in the target repository:
 
 ```bash
 bash scripts/init.sh
@@ -179,90 +180,94 @@ node scripts/post-edit-check.mjs --cmd "npm test" -- src/index.js
 bash scripts/ralph-runner.sh --feature-file feature_list.json --dry-run
 ```
 
-### 5. Chấm bằng chứng hồi quy theo thang M1–M4
+### 5. Verify Regression Evidence on M1–M4
 
 ```bash
-# Liệt kê đủ 24 ca kiểm mẫu
+# List all 24 sample regression cases
 node snapshots/agent-tooling-2026-12-24/tools/codex-regression/check.mjs --list
 
-# Ví dụ kiểm tra JSON qua stdin (chạy mock bị chặn ở M2, trả mã thoát 1)
+# Validate JSON evidence via stdin (mock live verification caps at M2 and exits 1)
 echo '{"cases":[{"id":"media","target":3,"facts":{"playedMs":3000,"seek":true},"evidence":{"change":"diff video","test":{"pass":true,"ref":"fixture media"},"live":{"kind":"mock","pass":true,"ref":"simulator"}}}]}' \
   | node snapshots/agent-tooling-2026-12-24/tools/codex-regression/check.mjs
 ```
 
-| Mức | Điều kiện tối thiểu |
+| Level | Minimum Requirement |
 |---|---|
-| **M1** | `change` trỏ tới diff hoặc kết quả đọc lại file |
-| **M2** | `test.pass: true` kèm lệnh và kết quả thật (chạy mock tối đa M2) |
-| **M3** | `live.kind: "real"`, `live.pass: true` trên bản đích thực tế |
-| **M4** | Đo `before`/`after` cùng điều kiện (`sameConditions: true`, `representative: true`) |
+| **M1** | `change` points to a diff or re-read file output |
+| **M2** | `test.pass: true` with real command and output (mocks cap at M2) |
+| **M3** | `live.kind: "real"`, `live.pass: true` on the actual target environment |
+| **M4** | `before`/`after` metric comparison under identical conditions (`sameConditions: true`, `representative: true`) |
 
-### 6. Mở thành Project trong Antigravity & cập nhật lượt chạy mới
+### 6. Open as an Antigravity Project & Export New Runs
 
-Antigravity không cho phép đổi `projectId` của các đoạn chat cũ, nên dự án được quản lý như một workspace trên đĩa:
-1. Mở sidebar **Projects → Add Project** trong Antigravity App.
-2. Chọn **`E:\Work\Local\Projects\optimizing-agentic-coding`** (WSL: `/mnt/e/Work/Local/Projects/optimizing-agentic-coding`).
-3. Các cuộc trò chuyện liên quan đã gắn tag **`optimizing-agentic-coding`**.
+Antigravity does not allow reassigning `projectId` for older chats, so the repository is tracked as a standard workspace on disk:
+1. Open **Projects → Add Project** in the Antigravity App sidebar.
+2. Select **`E:\Work\Local\Projects\optimizing-agentic-coding`** (WSL: `/mnt/e/Work/Local/Projects/optimizing-agentic-coding`).
+3. Related Antigravity conversations are tagged **`optimizing-agentic-coding`**.
 
-Khi muốn gom thêm phiên mới, khai báo vào [`manifest.json`](manifest.json) rồi chạy:
+To archive new sessions, add entries to [`manifest.json`](manifest.json) and run:
 
 ```bash
 node scripts/export-runs.mjs
 ```
 
-## Cấu trúc kho lưu trữ
+## Repository Structure
 
 ```text
-optimizing-agentic-coding/
+agent-kit/ (workspace: optimizing-agentic-coding)
 ├── assets/
-│   └── hero-banner.svg                     # Banner SVG self-contained cho README
+│   └── hero-banner.svg                     # Self-contained SVG banner for README
 ├── docs/
-│   ├── PLAYBOOK.md                         # Cẩm nang thực chiến (context, workflow, routing, M1–M4)
-│   └── TIMELINE.md                         # Dòng thời gian nối 9 phiên, 9 báo cáo và benchmark
+│   ├── PLAYBOOK.md                         # AI Engineer playbook (context, workflow, routing, M1-M4)
+│   └── TIMELINE.md                         # Timeline linking 9 runs, 9 reports, and benchmark
 ├── runs/
-│   ├── antigravity/                        # 4 phiên Antigravity đã xuất sạch sang Markdown
-│   └── codex/                              # 5 phiên Codex đã gộp rollout và khử trùng lặp
-├── reports/                                # 9 báo cáo nghiệm thu (22–24/12/2026)
+│   ├── antigravity/                        # 4 exported Antigravity sessions (Markdown)
+│   └── codex/                              # 5 exported Codex sessions (merged rollouts)
+├── reports/                                # 9 acceptance reports (Dec 22-24, 2026)
 ├── benchmarks/
-│   └── workflow-verification-benchmark/    # Bộ benchmark kiểm chứng (Node.js v24, 0 dep)
+│   └── workflow-verification-benchmark/    # Reproducible benchmark suite (Node.js v24, 0 dep)
 ├── snapshots/
-│   └── agent-tooling-2026-12-24/           # Snapshot chọn lọc rules, tools, templates, telemetry
+│   └── agent-tooling-2026-12-24/           # Selective snapshot: rules, tools, templates, telemetry
 ├── scripts/
-│   └── export-runs.mjs                     # Script tái xuất từ manifest.json (lọc secret)
-├── manifest.json                           # Danh mục nguồn dữ liệu đầu vào
-└── AGENTS.md                               # Hướng dẫn ngữ cảnh riêng cho repo
+│   └── export-runs.mjs                     # Exporter reading manifest.json with secret redaction
+├── manifest.json                           # Input source manifest
+├── .github/workflows/ci.yml                # GitHub Actions CI (SVG, tests, CLI, secret scan)
+├── LICENSE                                 # MIT License
+├── CONTRIBUTING.md                         # Contribution workflow and local checks
+├── SECURITY.md                             # Data safety policy and vulnerability reporting
+└── AGENTS.md                               # Repository-level agent instructions
 ```
 
-| Đường dẫn | Nội dung chính |
+| Path | Description |
 |---|---|
-| [`docs/PLAYBOOK.md`](docs/PLAYBOOK.md) | Cẩm nang context 3 tầng, quy mô N, điều phối đa client, M1–M4 và anti-patterns |
-| [`docs/TIMELINE.md`](docs/TIMELINE.md) | Liên kết theo ngày giữa 4 phiên Antigravity, 5 phiên Codex, 9 báo cáo và benchmark |
-| [`runs/antigravity/`](runs/antigravity/) | 4 phiên Antigravity xuất từ `transcript_full.jsonl` |
-| [`runs/codex/`](runs/codex/) | 5 phiên Codex xuất từ rollout JSONL |
-| [`reports/`](reports/) | 9 báo cáo nghiệm thu gốc từ `.agent-tooling/reports/` |
-| [`benchmarks/workflow-verification-benchmark/`](benchmarks/workflow-verification-benchmark/) | Mã nguồn, test và kết quả thực nghiệm Exp1–Exp3 |
-| [`snapshots/agent-tooling-2026-12-24/`](snapshots/agent-tooling-2026-12-24/) | `AGENTS.md`, `rules/`, `templates/project-harness/`, bộ tool `.mjs` và `telemetry.jsonl` |
-| [`scripts/export-runs.mjs`](scripts/export-runs.mjs) & [`manifest.json`](manifest.json) | Bộ công cụ tái xuất tự động và danh mục nguồn |
-| [`assets/hero-banner.svg`](assets/hero-banner.svg) | Banner vector cho trang chủ repo |
+| [`docs/PLAYBOOK.md`](docs/PLAYBOOK.md) | 3-tier context, scale `N` tradeoffs, multi-client routing, M1–M4, and anti-patterns |
+| [`docs/TIMELINE.md`](docs/TIMELINE.md) | Chronological links across 4 Antigravity runs, 5 Codex runs, 9 reports, and the benchmark |
+| [`runs/antigravity/`](runs/antigravity/) | 4 Antigravity sessions exported from `transcript_full.jsonl` |
+| [`runs/codex/`](runs/codex/) | 5 Codex sessions exported from rollout JSONL files |
+| [`reports/`](reports/) | 9 acceptance reports from `.agent-tooling/reports/` |
+| [`benchmarks/workflow-verification-benchmark/`](benchmarks/workflow-verification-benchmark/) | Source code, tests, and Exp1–Exp3 results *(test fixtures under `webapp-*` remain unchanged to preserve exact token/BM25 measurements)* |
+| [`snapshots/agent-tooling-2026-12-24/`](snapshots/agent-tooling-2026-12-24/) | `AGENTS.md`, `rules/`, `templates/project-harness/`, `.mjs` tools, and `telemetry.jsonl` |
+| [`scripts/export-runs.mjs`](scripts/export-runs.mjs) & [`manifest.json`](manifest.json) | Automated export script and source manifest |
+| [`assets/hero-banner.svg`](assets/hero-banner.svg) | Vector banner for the repository homepage |
 
 <details>
-<summary><strong>Gợi ý 3 lộ trình đọc nhanh</strong></summary>
+<summary><strong>3 Quick Reading Paths</strong></summary>
 
-1. **Áp dụng ngay trong 10 phút:** đọc [`docs/PLAYBOOK.md`](docs/PLAYBOOK.md) → copy [`templates/project-harness/`](snapshots/agent-tooling-2026-12-24/templates/project-harness/README.md) → chạy thử `agent-ops.mjs status` và `route`.
-2. **Kiểm chứng số liệu thực nghiệm:** đọc [`benchmarks/workflow-verification-benchmark/README.md`](benchmarks/workflow-verification-benchmark/README.md) → chạy `node --test tests/webapp.test.mjs && node run-all.mjs` → đối chiếu [`reports/hybrid-3client-adoption-2026-12-24.md`](reports/hybrid-3client-adoption-2026-12-24.md).
-3. **Tra cứu lịch sử quyết định (19–24/12/2026):** bắt đầu từ [`docs/TIMELINE.md`](docs/TIMELINE.md) → mở phiên tương ứng trong [`runs/codex/`](runs/codex/) hoặc [`runs/antigravity/`](runs/antigravity/).
+1. **Apply in 10 minutes:** read [`docs/PLAYBOOK.md`](docs/PLAYBOOK.md) → copy [`templates/project-harness/`](snapshots/agent-tooling-2026-12-24/templates/project-harness/README.md) → run `agent-ops.mjs status` and `route`.
+2. **Verify the numbers:** read [`benchmarks/workflow-verification-benchmark/README.md`](benchmarks/workflow-verification-benchmark/README.md) → run `node --test tests/webapp.test.mjs && node run-all.mjs` → compare with [`reports/hybrid-3client-adoption-2026-12-24.md`](reports/hybrid-3client-adoption-2026-12-24.md).
+3. **Trace Dec 19–24 decisions:** start at [`docs/TIMELINE.md`](docs/TIMELINE.md) → open the matching session under [`runs/codex/`](runs/codex/) or [`runs/antigravity/`](runs/antigravity/).
 
 </details>
 
-## An toàn và khả năng tái lập
+## Safety and Reproducibility
 
-- Script [`scripts/export-runs.mjs`](scripts/export-runs.mjs) **chỉ đọc** từ nguồn gốc (`~/.gemini/antigravity/brain/`, `~/.codex/sessions/`, `~/.agent-tooling/`, `~/.gemini/antigravity/scratch/`), không sửa, xóa hay di chuyển dữ liệu gốc.
-- Mọi file xuất ra và snapshot đều đi qua bộ lọc secret thay thế API key, token, private key và CSRF token bằng `[REDACTED]`.
-- Không sửa trực tiếp database hoặc protobuf nội bộ của Antigravity.
-- Các lệnh `--apply` trong `agent-ops.mjs` và thao tác `git push` luôn yêu cầu xác nhận trước khi thực thi.
+- [`scripts/export-runs.mjs`](scripts/export-runs.mjs) is **read-only** against source directories (`~/.gemini/antigravity/brain/`, `~/.codex/sessions/`, `~/.agent-tooling/`, `~/.gemini/antigravity/scratch/`). It never modifies, moves, or deletes original histories.
+- Exported files and snapshots pass through automatic secret redaction (`[REDACTED]`) for API keys, tokens, private keys, and CSRF tokens.
+- Internal Antigravity databases and protobuf files are never edited directly.
+- All `--apply` commands in `agent-ops.mjs` and every `git push` require explicit confirmation.
 
-## Đóng góp và giấy phép
+## Contributing and License
 
-- Quy trình đóng góp và kiểm tra trước PR: [`CONTRIBUTING.md`](CONTRIBUTING.md).
-- Chính sách bảo mật và báo cáo rò rỉ dữ liệu: [`SECURITY.md`](SECURITY.md).
-- Giấy phép mã nguồn: [`MIT License`](LICENSE).
+- Contribution workflow and pre-PR checks: [`CONTRIBUTING.md`](CONTRIBUTING.md).
+- Security policy and leak reporting: [`SECURITY.md`](SECURITY.md).
+- License: [`MIT License`](LICENSE).

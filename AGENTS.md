@@ -1,32 +1,32 @@
-# AGENTS.md — optimizing-agentic-coding
+# AGENTS.md — agent-kit (optimizing-agentic-coding)
 
-Kho lưu trữ và hệ thống hóa các lượt chạy tối ưu Agentic Coding (19–24/12/2026) từ Antigravity và Codex để làm tư liệu tham khảo dài hạn cho công việc AI Engineer.
+Archive and engineering reference for agentic coding optimization runs (Dec 19–24, 2026) across Antigravity, Codex, and Cursor.
 
-## Cấu trúc thư mục
-- `assets/` — Banner SVG dùng cho trang chủ `README.md`.
-- `README.md` — Trang chủ dự án, bảng số đo tổng hợp và hướng dẫn mở trong Antigravity.
-- `docs/TIMELINE.md` — Dòng thời gian liên kết các phiên Codex, Antigravity, báo cáo và benchmark.
-- `docs/PLAYBOOK.md` — Cẩm nang thực chiến AI Engineer (context, workflow, routing, M1–M4, anti-patterns).
-- `runs/antigravity/` — 4 phiên Antigravity đã xuất sạch sang Markdown.
-- `runs/codex/` — 5 phiên Codex đã xuất sạch sang Markdown (gộp rollout nhiều file nếu có).
-- `reports/` — 9 báo cáo nghiệm thu từ `.agent-tooling/reports/` (22–24/12/2026).
-- `benchmarks/workflow-verification-benchmark/` — Bản sao bộ benchmark kiểm chứng thực nghiệm.
-- `snapshots/agent-tooling-2026-12-24/` — Snapshot chọn lọc cấu hình, rule, tool và template tại mốc 24/12/2026.
-- `scripts/export-runs.mjs` — Script tái xuất dữ liệu từ `manifest.json` (thuần Node.js v24, 0 dependency).
-- `manifest.json` — Khai báo toàn bộ nguồn cần gom.
-- `LICENSE`, `CONTRIBUTING.md`, `SECURITY.md` — Giấy phép MIT, hướng dẫn đóng góp và chính sách bảo mật.
-- `.github/workflows/ci.yml` — Workflow CI kiểm SVG, benchmark tests, CLI smoke check và quét secret.
+## Directory Layout
+- `assets/` — Self-contained SVG banner for `README.md`.
+- `README.md` — Project homepage, measured metrics table, capabilities, and usage guide.
+- `docs/TIMELINE.md` — Timeline linking Codex sessions, Antigravity sessions, reports, and benchmarks.
+- `docs/PLAYBOOK.md` — AI Engineer playbook (context, workflow, routing, M1–M4, anti-patterns).
+- `runs/antigravity/` — 4 exported Antigravity sessions in Markdown.
+- `runs/codex/` — 5 exported Codex sessions in Markdown (merged multi-file rollouts).
+- `reports/` — 9 acceptance reports from `.agent-tooling/reports/` (Dec 22–24, 2026).
+- `benchmarks/workflow-verification-benchmark/` — Reproducible empirical benchmark suite.
+- `snapshots/agent-tooling-2026-12-24/` — Selective snapshot of rules, tools, templates, and telemetry as of Dec 24, 2026.
+- `scripts/export-runs.mjs` — Export script driven by `manifest.json` (Node.js v24, 0 dependencies).
+- `manifest.json` — Source manifest for export.
+- `LICENSE`, `CONTRIBUTING.md`, `SECURITY.md` — MIT license, contribution guide, and security policy.
+- `.github/workflows/ci.yml` — CI workflow for SVG validation, benchmark tests, CLI smoke checks, and secret scanning.
 
-## Lệnh thường dùng
+## Common Commands
 ```bash
-# Tái xuất toàn bộ lượt chạy, báo cáo, benchmark và snapshot (có lọc secret)
+# Re-export runs, reports, benchmark, and snapshot (with secret redaction)
 node scripts/export-runs.mjs
 
-# Chạy lại bộ kiểm chứng thực nghiệm
+# Run the empirical benchmark suite
 cd benchmarks/workflow-verification-benchmark && node --test tests/webapp.test.mjs && node run-all.mjs
 ```
 
-## Quy tắc bất biến
-- Chỉ đọc từ các thư mục nguồn gốc (`~/.gemini/antigravity/brain/`, `~/.codex/sessions/`, `~/.agent-tooling/`, `~/.gemini/antigravity/scratch/`). Không sửa, xóa hay di chuyển nguồn gốc.
-- Mọi file xuất ra và snapshot phải đi qua bộ lọc secret (`[REDACTED]`). Không lưu API key, token, private key hay CSRF token.
-- Không sửa trực tiếp database/protobuf nội bộ của Antigravity.
+## Invariants
+- Read-only against source directories (`~/.gemini/antigravity/brain/`, `~/.codex/sessions/`, `~/.agent-tooling/`, `~/.gemini/antigravity/scratch/`). Never modify, delete, or move source files.
+- Every exported file and snapshot must pass secret redaction (`[REDACTED]`). Never store API keys, tokens, private keys, or CSRF tokens.
+- Never modify internal Antigravity databases or protobuf files directly.

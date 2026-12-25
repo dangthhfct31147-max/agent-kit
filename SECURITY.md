@@ -1,15 +1,15 @@
-# Chính sách bảo mật
+# Security Policy
 
-## Nguyên tắc an toàn của repo công khai
+## Safety Principles for This Public Repository
 
-- Kho lưu trữ này chỉ chứa tài liệu, script Node.js (0 dependency), benchmark thực nghiệm và snapshot cấu hình đã lọc sạch secret.
-- Script `scripts/export-runs.mjs` chỉ đọc từ nguồn gốc và tự động thay API key, token, private key và CSRF token bằng `[REDACTED]` trước khi ghi file.
-- Các lệnh có tác động ghi cấu hình hoặc khôi phục trong `agent-ops.mjs` (`rollback`, `profile`) mặc định chạy ở chế độ chỉ đọc (`--check` / dry-run) và yêu cầu xác nhận trước khi truyền `--apply`.
+- This repository contains documentation, zero-dependency Node.js scripts, empirical benchmarks, and a redacted configuration snapshot.
+- `scripts/export-runs.mjs` reads source histories strictly read-only and replaces API keys, tokens, private keys, and CSRF tokens with `[REDACTED]` before writing output.
+- Mutating operations in `agent-ops.mjs` (`rollback`, `profile`) default to read-only (`--check` / dry-run) and require explicit confirmation before passing `--apply`.
 
-## Cách báo cáo lỗ hổng hoặc rò rỉ thông tin
+## Reporting Vulnerabilities or Data Leaks
 
-Nếu phát hiện lỗ hổng bảo mật hoặc dữ liệu nhạy cảm vô tình xuất hiện trong repo:
+If you discover a security issue or accidentally exposed sensitive data in this repository:
 
-1. **Không** đăng nội dung secret hoặc chi tiết khai thác công khai trong GitHub Issue.
-2. Mở một báo cáo riêng qua mục **Security → Advisories → Report a vulnerability** trên GitHub repo `dangthhfct31147-max/agent-kit`, hoặc gửi email tới maintainer (`dangthhfct31147@gmail.com`).
-3. Nêu rõ đường dẫn file, số dòng liên quan và loại rủi ro để maintainer thu hồi key (nếu có) và xử lý kịp thời.
+1. **Do not** post secrets or exploit details in a public GitHub Issue.
+2. Submit a private report via **Security → Advisories → Report a vulnerability** on `dangthhfct31147-max/agent-kit`, or email the maintainer at `dangthhfct31147@gmail.com`.
+3. Include the file path, line number, and type of exposure so the maintainer can rotate affected credentials (if any) and remediate promptly.

@@ -1,30 +1,30 @@
-# Hướng dẫn đóng góp
+# Contributing Guide
 
-Tài liệu này mô tả quy trình đóng góp và kiểm tra bắt buộc khi gửi thay đổi vào repo `agent-kit` (`optimizing-agentic-coding`).
+This document describes the contribution workflow and required checks for submitting changes to `agent-kit` (`optimizing-agentic-coding`).
 
-## Quy trình làm việc
+## Workflow
 
-1. Fork repo hoặc tạo một nhánh riêng từ `main`.
-2. Thực hiện thay đổi gọn trong phạm vi liên quan, giữ nguyên dữ liệu thực đo gốc trong `runs/`, `reports/`, `benchmarks/` và `snapshots/` nếu không có yêu cầu cập nhật.
-3. Chạy đầy đủ các lệnh kiểm tra cục bộ bên dưới trước khi commit.
-4. Mở Pull Request mô tả ngắn gọn mục tiêu, phạm vi file và kết quả kiểm chứng.
+1. Fork the repository or create a dedicated branch from `main`.
+2. Keep changes scoped to the task. Leave historical measurements in `runs/`, `reports/`, `benchmarks/`, and `snapshots/` unchanged unless explicitly updating them.
+3. Run the required local checks listed below before committing.
+4. Open a Pull Request summarizing the goal, touched files, and verification output.
 
-## Lệnh kiểm tra bắt buộc trước khi gửi PR
+## Required Checks Before Opening a PR
 
 ```bash
-# 1. Chạy test của bộ benchmark thực nghiệm
+# 1. Run the empirical benchmark test suite
 cd benchmarks/workflow-verification-benchmark && node --test tests/webapp.test.mjs
 
-# 2. Smoke check công cụ CLI trong snapshot
+# 2. Smoke check snapshot CLI tools
 node snapshots/agent-tooling-2026-12-24/tools/agent-ops.mjs --help
 node snapshots/agent-tooling-2026-12-24/tools/codex-regression/check.mjs --list > /dev/null
 
-# 3. Kiểm tra XML hợp lệ cho banner SVG
+# 3. Validate SVG banner XML
 python3 -c "import xml.etree.ElementTree as ET; ET.parse('assets/hero-banner.svg')"
 ```
 
-## Quy định về dữ liệu và bảo mật
+## Data and Security Rules
 
-- Không commit API key, token, private key, file `.env` hoặc đường dẫn riêng tư chứa secret.
-- Mọi lượt chạy và báo cáo mới khai báo trong `manifest.json` phải xuất qua `node scripts/export-runs.mjs` để đi qua bộ lọc secret (`[REDACTED]`).
-- Giữ định dạng xuống dòng `LF` và mã hóa `UTF-8` theo `.gitattributes` và `.editorconfig`.
+- Do not commit API keys, tokens, private keys, `.env` files, or private paths containing secrets.
+- Any new run or report registered in `manifest.json` must be exported via `node scripts/export-runs.mjs` so secret redaction (`[REDACTED]`) runs automatically.
+- Keep `LF` line endings and `UTF-8` encoding per `.gitattributes` and `.editorconfig`.
