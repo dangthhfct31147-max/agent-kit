@@ -3,7 +3,7 @@
 Archive and engineering reference for agentic coding optimization runs (Dec 19–24, 2026) across Antigravity, Codex, and Cursor.
 
 ## Directory Layout
-- `assets/` — Self-contained SVG banner for `README.md`.
+- `assets/` — Self-contained SVG banner (`hero-banner.svg`) and GitHub social preview (`social-preview.svg`, `social-preview.png`).
 - `README.md` — Project homepage, measured metrics table, capabilities, and usage guide.
 - `docs/TIMELINE.md` — Timeline linking Codex sessions, Antigravity sessions, reports, and benchmarks.
 - `docs/PLAYBOOK.md` — AI Engineer playbook (context, workflow, routing, M1–M4, anti-patterns).
