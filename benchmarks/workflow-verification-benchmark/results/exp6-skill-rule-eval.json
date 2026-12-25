@@ -1,0 +1,247 @@
+{
+  "generatedAt": "2026-12-24T01:12:48.498Z",
+  "realSystemAudit": {
+    "sharedSkillCount": 47,
+    "totalDescBytes": 13685,
+    "totalDescTokens": 4783,
+    "enabledPluginSkillCount": 36,
+    "pluginDuplicates": [
+      {
+        "skill": "use-railway",
+        "plugin": "railway"
+      }
+    ],
+    "topSimilarPairs": [
+      {
+        "a": "industry-safety-review",
+        "b": "technical-design-review",
+        "similarity": 0.389
+      },
+      {
+        "a": "causal-evidence-review",
+        "b": "evidence-research",
+        "similarity": 0.365
+      },
+      {
+        "a": "evidence-research",
+        "b": "technical-design-review",
+        "similarity": 0.333
+      },
+      {
+        "a": "optimize-with-baseline",
+        "b": "technical-design-review",
+        "similarity": 0.331
+      },
+      {
+        "a": "analytical-report-review",
+        "b": "technical-design-review",
+        "similarity": 0.327
+      },
+      {
+        "a": "analytical-report-review",
+        "b": "industry-safety-review",
+        "similarity": 0.309
+      },
+      {
+        "a": "evidence-research",
+        "b": "optimize-with-baseline",
+        "similarity": 0.295
+      },
+      {
+        "a": "industry-safety-review",
+        "b": "optimize-with-baseline",
+        "similarity": 0.291
+      },
+      {
+        "a": "technical-design-review",
+        "b": "verify-app-flow",
+        "similarity": 0.291
+      },
+      {
+        "a": "analytical-report-review",
+        "b": "evidence-research",
+        "similarity": 0.271
+      },
+      {
+        "a": "economic-decision-analysis",
+        "b": "technical-design-review",
+        "similarity": 0.267
+      },
+      {
+        "a": "business-strategy-planning",
+        "b": "economic-decision-analysis",
+        "similarity": 0.265
+      }
+    ],
+    "longDescriptionsOver400B": [
+      {
+        "name": "diagram-design",
+        "descBytes": 1002
+      },
+      {
+        "name": "use-railway",
+        "descBytes": 956
+      },
+      {
+        "name": "agent-browser",
+        "descBytes": 846
+      },
+      {
+        "name": "planning-with-files",
+        "descBytes": 673
+      },
+      {
+        "name": "winui-app",
+        "descBytes": 532
+      },
+      {
+        "name": "code-review",
+        "descBytes": 419
+      },
+      {
+        "name": "security-threat-model",
+        "descBytes": 412
+      }
+    ],
+    "heavyBodiesOver15KB": [
+      {
+        "name": "diagram-design",
+        "bodyBytes": 39082,
+        "bodyTokens": 13746
+      },
+      {
+        "name": "humanizer",
+        "bodyBytes": 33628,
+        "bodyTokens": 10766
+      },
+      {
+        "name": "playwright-interactive",
+        "bodyBytes": 31711,
+        "bodyTokens": 10248
+      },
+      {
+        "name": "use-railway",
+        "bodyBytes": 28726,
+        "bodyTokens": 9369
+      },
+      {
+        "name": "emil-design-eng",
+        "bodyBytes": 27918,
+        "bodyTokens": 9216
+      },
+      {
+        "name": "evaluation",
+        "bodyBytes": 17113,
+        "bodyTokens": 5126
+      },
+      {
+        "name": "planning-with-files",
+        "bodyBytes": 16840,
+        "bodyTokens": 5874
+      },
+      {
+        "name": "redesign-existing-projects",
+        "bodyBytes": 15238,
+        "bodyTokens": 5024
+      },
+      {
+        "name": "war-room",
+        "bodyBytes": 15226,
+        "bodyTokens": 4812
+      }
+    ],
+    "agentsAudit": {
+      "totalBytes": 10342,
+      "totalTokens": 4478,
+      "universalBytes": 6962,
+      "universalTokens": 3014,
+      "taskSpecificBytes": 3381,
+      "taskSpecificTokens": 1464,
+      "taskSpecificPct": 32.7,
+      "taskSpecificLineCount": 11,
+      "taskSpecificPreview": [
+        "- Khi cần báo cáo hoặc tài liệu do người dùng và đội nhóm viết, đọc [README",
+        "- **Nghiệm thu theo bằng chứng** khi nghiên cứu nhiều nguồn (dùng `evidence",
+        "- **Báo cáo phân tích và bất đồng đánh giá** khi báo cáo sửa nhiều vòng ít ",
+        "- **Python** trước khi chạy script, công cụ hoặc cài package. Tái dùng và k",
+        "- **Humanizer** trước khi ghi nội dung mới hoặc biên tập phần chữ được giao",
+        "- **Sơ đồ xuất bản** dùng [Diagram Design](C:/Users/LEGION/.agents/skills/d",
+        "- **Thao tác nền trên Windows** ưu tiên MCP Cua Driver trước Computer Use c",
+        "- **Ứng dụng desktop Windows.** Khi tạo app hoặc thêm luồng có ảnh hưởng đá",
+        "<!-- CODEGRAPH_START -->",
+        "Với repo đã có index, dùng CodeGraph cho quan hệ symbol và phạm vi ảnh hưởn",
+        "<!-- CODEGRAPH_END -->"
+      ],
+      "workflowsBytes": 22799,
+      "workflowsTokens": 9852
+    }
+  },
+  "routingBenchmark24Prompts": {
+    "A_current_47": {
+      "label": "Hiện tại (47 shared skills)",
+      "skillCount": 47,
+      "alwaysOnMetaTokens": 4783,
+      "top1Accuracy": 1,
+      "top3Recall": 1,
+      "collisionRate": 0.042,
+      "avgReadsPerTask": 1.6,
+      "avgBodyTokensLoadedPerTask": 4983
+    },
+    "B_atomic_1proc1skill": {
+      "label": "Cực đoan: 1 bước con = 1 skill",
+      "skillCount": 65,
+      "alwaysOnMetaTokens": 3847,
+      "top1Accuracy": 0.583,
+      "top3Recall": 0.667,
+      "collisionRate": 0.333,
+      "avgReadsPerTask": 4,
+      "avgBodyTokensLoadedPerTask": 9254
+    },
+    "C_mega_1task1skill": {
+      "label": "Cực đoan: 1 nhiệm vụ = 1 mega-skill",
+      "skillCount": 8,
+      "alwaysOnMetaTokens": 256,
+      "top1Accuracy": 0.667,
+      "top3Recall": 0.833,
+      "collisionRate": 0.042,
+      "avgReadsPerTask": 1,
+      "avgBodyTokensLoadedPerTask": 4561
+    },
+    "D_canonical_hybrid": {
+      "label": "Đề xuất: 1 canonical owner/process + gọn desc",
+      "skillCount": 42,
+      "alwaysOnMetaTokens": 2972,
+      "top1Accuracy": 1,
+      "top3Recall": 1,
+      "collisionRate": 0,
+      "avgReadsPerTask": 1.25,
+      "avgBodyTokensLoadedPerTask": 2153
+    }
+  },
+  "ruleArchitectureBenchmark10Turns": {
+    "R1_current_mono": {
+      "label": "Hiện tại: AGENTS.md (10.3KB) + workflows.md (20.5KB)",
+      "alwaysOnTokens": 4478,
+      "perTaskReadTokens": 4433,
+      "session10TurnTokens": 49213,
+      "globalEditFanout": 1,
+      "threeClientParityPct": 100
+    },
+    "R2_strict_1task1rule_isolated": {
+      "label": "Tách rời: 10 file rule độc lập (1 nhiệm vụ = 1 rule)",
+      "alwaysOnTokens": 7827,
+      "perTaskReadTokens": 2609,
+      "session10TurnTokens": 78270,
+      "globalEditFanout": 10,
+      "threeClientParityPct": 33
+    },
+    "R3_thin_core_plus_task_playbooks": {
+      "label": "Đề xuất: 1 AGENTS.md lõi mỏng + On-Demand rules/<task>.md",
+      "alwaysOnTokens": 3234,
+      "perTaskReadTokens": 580,
+      "session10TurnTokens": 32920,
+      "globalEditFanout": 1,
+      "threeClientParityPct": 100
+    }
+  }
+}

@@ -1,0 +1,26 @@
+# Project Agent Contract
+
+Giữ file này ≤ 50 dòng. Chỉ ghi lệnh kiểm chứng được, ranh giới thư mục và rào chắn an toàn; không dán văn xuôi kiến trúc dài dòng.
+
+## Lệnh bắt buộc
+- **Khởi động & smoke:** `bash scripts/init.sh`
+- **Test nhanh:** `<npm test | pytest | cargo test>`
+- **Lint / typecheck:** `<npm run lint && npm run typecheck>`
+- **Post-edit sensor:** `node scripts/post-edit-check.mjs --cmd "<test-hoặc-lint>" -- <file-vừa-sửa>`
+- **Kiểm tiến độ tính năng:** `node scripts/validate-feature-list.mjs feature_list.json --summary`
+
+## Phạm vi & rào chắn
+- Chỉ sửa file thuộc tính năng hiện tại (`HARNESS_FEATURE_ID`). Không sửa test/spec cũ để ép PASS.
+- Mọi tính năng trong `feature_list.json` mặc định `"passes": false`. Không xóa feature và không sửa `verificationCmd` nếu không được người dùng cho phép rõ.
+- Chỉ chuyển `"passes": true` khi đã có `evidence` gồm `command`, `result`, và `verifiedAt` (ISO 8601).
+- Không commit secret, token hoặc `.env`. Không chạy `ralph-runner.sh` trực tiếp trên `main`/`master`.
+
+## Quy trình mỗi phiên sạch
+1. Chạy `bash scripts/init.sh` và `git log -5 --oneline`.
+2. Đọc `feature_list.json` và `.agent-handoff.md` (nếu có); chọn **đúng 1** tính năng chưa đạt đầu tiên.
+3. Implement tối thiểu đủ đạt `verificationCmd`, thêm test hồi quy cho lỗi mới.
+4. Chạy `verificationCmd` + lint/typecheck, ghi `evidence` thật, commit gọn rồi kết thúc phiên.
+
+## Fresh-Context Evaluator
+- Với thay đổi lớn nhiều lớp hoặc UI, tách nghiệm thu cuối (M3/review) sang phiên/subagent **chỉ đọc** có ngữ cảnh sạch.
+- Chấm từng tiêu chí từ mặc định `FAIL`; chỉ chuyển `PASS` khi mở được bằng chứng thực tế (output test, screenshot, DOM hoặc diff).

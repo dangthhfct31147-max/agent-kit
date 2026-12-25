@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "project": "example-app",
+  "failClosed": true,
+  "features": [
+    {
+      "id": "F001",
+      "title": "Healthcheck endpoint trả 200 OK và JSON đúng schema",
+      "category": "backend",
+      "verificationCmd": "node --test tests/health.test.mjs",
+      "passes": false,
+      "evidence": null
+    },
+    {
+      "id": "F002",
+      "title": "Trang chủ hiển thị trạng thái kết nối và vượt smoke check",
+      "category": "ui",
+      "verificationCmd": "node --test tests/ui-smoke.test.mjs",
+      "passes": false,
+      "evidence": null
+    }
+  ]
+}

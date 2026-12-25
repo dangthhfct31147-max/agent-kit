@@ -1,0 +1,19 @@
+:root {
+  --z-navbar: 40;
+  --z-checkout-modal: 60;
+  --color-ink: #111827;
+  --color-surface: #ffffff;
+  --color-accent: #2563eb;
+}
+
+#hdr-navbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-navbar);
+}
+
+#chk-modal {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-checkout-modal);
+}

@@ -1,0 +1,31 @@
+:root {
+  --z-navbar: 40;
+  --z-checkout-modal: 60;
+  --color-ink: #111827;
+  --color-surface: #ffffff;
+  --color-accent: #2563eb;
+}
+
+#hdr-navbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-navbar);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 20px;
+  background: var(--color-surface);
+}
+
+#chk-modal {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-checkout-modal);
+  display: grid;
+  place-items: center;
+}
+
+#chk-total {
+  font-weight: 700;
+  color: var(--color-ink);
+}

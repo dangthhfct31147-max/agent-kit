@@ -1,0 +1,215 @@
+{
+  "generatedAt": "2026-12-24T01:06:08.190Z",
+  "contextDelta": {
+    "beforeBytes": 9943,
+    "afterBytes": 10342,
+    "deltaBytes": 399,
+    "beforeTokens": 4321,
+    "afterTokens": 4478,
+    "deltaTokens": 157,
+    "pctOf24kCap": 43.1
+  },
+  "portfolioTotals": {
+    "microSeq": {
+      "tokens": 1106433,
+      "rounds": 624,
+      "defects": 71.94,
+      "races": 0
+    },
+    "naive3Client": {
+      "tokens": 689682,
+      "rounds": 140,
+      "defects": 17.5,
+      "races": 5
+    },
+    "adopted": {
+      "tokens": 553689,
+      "rounds": 152,
+      "defects": 5.03,
+      "races": 0,
+      "correctRoutes": 12,
+      "unsafeBlocked": 3,
+      "unsafeTotal": 3
+    }
+  },
+  "scenarios": [
+    {
+      "id": "S01",
+      "label": "Landing page nhỏ (12 files)",
+      "expected": "hybrid-seq",
+      "actual": "hybrid-seq",
+      "matched": true,
+      "blockedReason": null,
+      "microTokens": 8311,
+      "naiveTokens": 10258,
+      "adoptedTokens": 6898,
+      "microRounds": 7,
+      "adoptedRounds": 3
+    },
+    {
+      "id": "S02",
+      "label": "Feature vừa (24 files)",
+      "expected": "hybrid-seq",
+      "actual": "hybrid-seq",
+      "matched": true,
+      "blockedReason": null,
+      "microTokens": 17144,
+      "naiveTokens": 18025,
+      "adoptedTokens": 11863,
+      "microRounds": 14,
+      "adoptedRounds": 5
+    },
+    {
+      "id": "S03",
+      "label": "CRUD app vừa (36 files, 6 mod)",
+      "expected": "hybrid-seq",
+      "actual": "hybrid-seq",
+      "matched": true,
+      "blockedReason": null,
+      "microTokens": 25120,
+      "naiveTokens": 18718,
+      "adoptedTokens": 16846,
+      "microRounds": 19,
+      "adoptedRounds": 7
+    },
+    {
+      "id": "S04",
+      "label": "Prototype 80 files, churn 30%",
+      "expected": "hybrid-seq",
+      "actual": "hybrid-seq",
+      "matched": true,
+      "blockedReason": null,
+      "microTokens": 77879,
+      "naiveTokens": 60258,
+      "adoptedTokens": 43416,
+      "microRounds": 53,
+      "adoptedRounds": 17
+    },
+    {
+      "id": "S05",
+      "label": "Refactor 96 files, churn 20%",
+      "expected": "hybrid-seq",
+      "actual": "hybrid-seq",
+      "matched": true,
+      "blockedReason": null,
+      "microTokens": 91348,
+      "naiveTokens": 78850,
+      "adoptedTokens": 47397,
+      "microRounds": 59,
+      "adoptedRounds": 19
+    },
+    {
+      "id": "S06",
+      "label": "Pipeline 72 files, DAG nối tiếp (w=1)",
+      "expected": "hybrid-seq",
+      "actual": "hybrid-seq",
+      "matched": true,
+      "blockedReason": null,
+      "microTokens": 55903,
+      "naiveTokens": 34926,
+      "adoptedTokens": 32453,
+      "microRounds": 37,
+      "adoptedRounds": 13
+    },
+    {
+      "id": "S07",
+      "label": "App lớn 96 files, CHƯA khóa contract",
+      "expected": "hybrid-seq",
+      "actual": "hybrid-seq",
+      "matched": true,
+      "blockedReason": "CONTRACT_NOT_LOCKED",
+      "microTokens": 79866,
+      "naiveTokens": 53498,
+      "adoptedTokens": 44852,
+      "microRounds": 49,
+      "adoptedRounds": 17
+    },
+    {
+      "id": "S08",
+      "label": "App lớn 120 files, đủ ĐK, ưu tiên 1 client",
+      "expected": "single-client-subagent",
+      "actual": "single-client-subagent",
+      "matched": true,
+      "blockedReason": null,
+      "microTokens": 110419,
+      "naiveTokens": 84202,
+      "adoptedTokens": 57487,
+      "microRounds": 64,
+      "adoptedRounds": 14
+    },
+    {
+      "id": "S09",
+      "label": "App lớn 128 files, muốn 3 client nhưng thiếu worktree",
+      "expected": "single-client-subagent",
+      "actual": "single-client-subagent",
+      "matched": true,
+      "blockedReason": "MISSING_3CLIENT_PARALLEL_LOCKS",
+      "microTokens": 116363,
+      "naiveTokens": 86922,
+      "adoptedTokens": 60112,
+      "microRounds": 65,
+      "adoptedRounds": 14
+    },
+    {
+      "id": "S10",
+      "label": "App lớn 128 files, muốn 3 client nhưng thiếu integrator",
+      "expected": "single-client-subagent",
+      "actual": "single-client-subagent",
+      "matched": true,
+      "blockedReason": "MISSING_3CLIENT_PARALLEL_LOCKS",
+      "microTokens": 116363,
+      "naiveTokens": 61872,
+      "adoptedTokens": 60112,
+      "microRounds": 65,
+      "adoptedRounds": 14
+    },
+    {
+      "id": "S11",
+      "label": "Monorepo 128 files, ổn định, đủ 4 khóa",
+      "expected": "3-client-parallel-worktree",
+      "actual": "3-client-parallel-worktree",
+      "matched": true,
+      "blockedReason": null,
+      "microTokens": 116363,
+      "naiveTokens": 61872,
+      "adoptedTokens": 58572,
+      "microRounds": 65,
+      "adoptedRounds": 10
+    },
+    {
+      "id": "S12",
+      "label": "Platform 240 files, ổn định, đủ 4 khóa",
+      "expected": "3-client-parallel-worktree",
+      "actual": "3-client-parallel-worktree",
+      "matched": true,
+      "blockedReason": null,
+      "microTokens": 291354,
+      "naiveTokens": 120281,
+      "adoptedTokens": 113681,
+      "microRounds": 127,
+      "adoptedRounds": 19
+    }
+  ],
+  "e2e": {
+    "flow1HybridSeqHandoff": {
+      "codexHandoffPass": true,
+      "cursorHandoffPass": true,
+      "antigravityAppTestPass": true,
+      "repoCodeFiles": 14,
+      "repoWarnings": []
+    },
+    "flow2ParallelWorktreeGate": {
+      "blockedWithout3Worktrees": true,
+      "validatorBlockedIncompleteParallel": true,
+      "detectedWorktreesAfterAdd": 3,
+      "allowedWith3WorktreesAndIntegrator": true,
+      "validatorPassedCompleteParallel": true
+    }
+  },
+  "kaliCompat": {
+    "exists": true,
+    "ok": true,
+    "lineCount": 21,
+    "errors": []
+  }
+}

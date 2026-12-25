@@ -1,0 +1,125 @@
+{
+  "project": "optimizing-agentic-coding",
+  "dateRange": {
+    "from": "2026-12-19",
+    "to": "2026-12-24"
+  },
+  "antigravityRuns": [
+    {
+      "id": "b8fee9bf-3e92-4adb-b0dc-6548577f5e06",
+      "title": "Đánh Giá Hiệu Quả Agent AI & Cải Thiện Build Partner / MCP",
+      "date": "2026-12-23",
+      "source": "/home/legion/.gemini/antigravity/brain/b8fee9bf-3e92-4adb-b0dc-6548577f5e06/.system_generated/logs/transcript_full.jsonl",
+      "output": "runs/antigravity/01-2026-12-23-danh-gia-hieu-qua-agent-ai.md"
+    },
+    {
+      "id": "69db52e3-b708-4297-a373-cc1c35393590",
+      "title": "So sánh Subagent và Modular Prompting & Áp dụng Hybrid-Seq / Thin Rules",
+      "date": "2026-12-24",
+      "source": "/home/legion/.gemini/antigravity/brain/69db52e3-b708-4297-a373-cc1c35393590/.system_generated/logs/transcript_full.jsonl",
+      "output": "runs/antigravity/02-2026-12-24-so-sanh-subagent-va-modular-prompting.md"
+    },
+    {
+      "id": "e209f209-40fb-4b2a-a136-ae83ba1237d2",
+      "title": "Evaluating Agentic Coding And Progressive Disclosure",
+      "date": "2026-12-24",
+      "source": "/home/legion/.gemini/antigravity/brain/e209f209-40fb-4b2a-a136-ae83ba1237d2/.system_generated/logs/transcript_full.jsonl",
+      "output": "runs/antigravity/03-2026-12-24-progressive-disclosure-agentic-coding.md"
+    },
+    {
+      "id": "d8c3fa1e-2ae3-49f3-94c8-0e34f96b7c62",
+      "title": "Agentic Coding Setup Innovation Evaluation & Logistics Optimization",
+      "date": "2026-12-24",
+      "source": "/home/legion/.gemini/antigravity/brain/d8c3fa1e-2ae3-49f3-94c8-0e34f96b7c62/.system_generated/logs/transcript_full.jsonl",
+      "output": "runs/antigravity/04-2026-12-24-agentic-coding-innovation-evaluation.md"
+    }
+  ],
+  "codexRuns": [
+    {
+      "id": "01a28eb2-e377-7a72-aa1f-4cd2df602d6c",
+      "title": "Tại sao nhiều MCP/skills nhưng trang web vẫn bị AI slop?",
+      "date": "2026-12-19",
+      "sources": [
+        "/mnt/c/Users/LEGION/.codex/sessions/2026/12/19/rollout-2026-12-19T21-26-58-01a28eb2-e377-7a72-aa1f-4cd2df602d6c.jsonl"
+      ],
+      "output": "runs/codex/01-2026-12-19-ai-slop-mcp-skills-web-quality.md"
+    },
+    {
+      "id": "01a293fd-ecd3-7671-94ea-12c912c3f744",
+      "title": "Đánh giá harness2 của Google có xứng đáng cài làm skill?",
+      "date": "2026-12-20",
+      "sources": [
+        "/mnt/c/Users/LEGION/.codex/sessions/2026/12/20/rollout-2026-12-20T22-07-01-01a293fd-ecd3-7671-94ea-12c912c3f744.jsonl"
+      ],
+      "output": "runs/codex/02-2026-12-20-google-harness2-evaluation.md"
+    },
+    {
+      "id": "01a298b2-efb1-79f0-bd35-8f9e56af851a",
+      "title": "Kế hoạch tối ưu hóa AI của hệ thống kali-ai",
+      "date": "2026-12-21",
+      "sources": [
+        "/mnt/c/Users/LEGION/.codex/sessions/2026/12/21/rollout-2026-12-21T20-03-13-01a298b2-efb1-79f0-bd35-8f9e56af851a.jsonl"
+      ],
+      "output": "runs/codex/03-2026-12-21-system-ai-optimization-plan.md"
+    },
+    {
+      "id": "01a29c8d-3a40-7761-8528-01a1f66d88f1",
+      "title": "Đánh giá workflow 30 bot chạy qua đêm & kho skill của Lauren Tan",
+      "date": "2026-12-22",
+      "sources": [
+        "/mnt/c/Users/LEGION/.codex/sessions/2026/12/22/rollout-2026-12-22T14-00-30-01a29c8d-3a40-7761-8528-01a1f66d88f1.jsonl"
+      ],
+      "output": "runs/codex/04-2026-12-22-lauren-tan-30-bots-skills-eval.md"
+    },
+    {
+      "id": "01a2a57d-9f67-7be0-8bf6-69d909c8089a",
+      "title": "Kiểm tra hiệu quả agent & thực hiện ưu tiên 2–4 trên rule toàn cục",
+      "date": "2026-12-24",
+      "sources": [
+        "/mnt/c/Users/LEGION/.codex/sessions/2026/12/24/rollout-2026-12-24T07-40-03-01a2a57d-9f67-7be0-8bf6-69d909c8089a.jsonl",
+        "/mnt/c/Users/LEGION/.codex/sessions/2026/12/24/rollout-2026-12-24T08-07-18-01a2a57d-9f67-7be0-8bf6-69d909c8089a_01a2a596-92b9-77d0-b23c-d90f721eecdd.jsonl"
+      ],
+      "output": "runs/codex/05-2026-12-24-agent-effectiveness-and-priorities-2-4.md"
+    }
+  ],
+  "reportsSourceDir": "/mnt/c/Users/LEGION/.agent-tooling/reports",
+  "reports": [
+    "codex-macros-2026-12-22.md",
+    "ecosystem-overhaul-2026-12-24.md",
+    "mcp-overhaul-2026-12-24.md",
+    "build-partner-100pct-2026-12-24.md",
+    "hybrid-3client-adoption-2026-12-24.md",
+    "codex-regression-2026-12-24.md",
+    "canonical-skills-thin-rules-2026-12-24.md",
+    "sync-codex-3items-3clients-2026-12-24.md",
+    "agentic-harness-upgrade-2026-12-24.md"
+  ],
+  "benchmark": {
+    "source": "/home/legion/.gemini/antigravity/scratch/workflow-verification-benchmark",
+    "output": "benchmarks/workflow-verification-benchmark"
+  },
+  "snapshot": {
+    "sourceRoot": "/mnt/c/Users/LEGION/.agent-tooling",
+    "output": "snapshots/agent-tooling-2026-12-24",
+    "files": [
+      "AGENTS.md",
+      "README.md",
+      "workflows.md",
+      "shared-skills.md",
+      "tools/agent-ops.mjs",
+      "tools/route-hybrid-workflow.mjs",
+      "tools/auto-regression-loop.mjs",
+      "tools/telemetry-store.mjs",
+      "tools/verify-ecosystem.mjs",
+      "tools/check-codex-macros.mjs",
+      "tools/codex-regression/README.md",
+      "tools/codex-regression/catalog.mjs",
+      "tools/codex-regression/check.mjs",
+      "state/telemetry.jsonl"
+    ],
+    "directories": [
+      "rules",
+      "templates/project-harness"
+    ]
+  }
+}

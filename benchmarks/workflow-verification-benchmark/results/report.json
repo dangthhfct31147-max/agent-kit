@@ -1,0 +1,1363 @@
+{
+  "generatedAt": "2026-12-24T13:58:36.501Z",
+  "nodeVersion": "v24.22.3",
+  "testsPassed": true,
+  "exp1": {
+    "tokenizerNote": "Primary: BPE-like regex tokenizer (code & prose); cross-check: Math.ceil(chars/4).",
+    "constants": {
+      "globalRulesTokens": 698,
+      "contractsTokens": 1316,
+      "avgCodeFileTokens": 249,
+      "avgRagSkillTokens": 128,
+      "changelogCompactTotalTokens": 567,
+      "changelogCompactPerModuleTokens": 71,
+      "memoryNotesTokens": 215,
+      "changelogDetailedTotalTokens": 1495,
+      "changelogDetailedPerModuleTokens": 187,
+      "microTotalCodeTokens": 3990,
+      "cohesiveTotalCodeTokens": 3279,
+      "microCrossFolderRatio": 0.8,
+      "cohesiveCrossFolderRatio": 0.2857142857142857
+    },
+    "dependencyGraphs": {
+      "micro": {
+        "moduleFolders": 8,
+        "codeFiles": 16,
+        "intraAndCrossModuleEdges": 10,
+        "crossFolderModuleEdges": 8,
+        "crossFolderModuleRatio": 0.8,
+        "crossFolderIncludingContracts": 18,
+        "dag": {
+          "maxDepth": 3,
+          "levels": [
+            [
+              "01-tokens",
+              "02-auth",
+              "03-catalog",
+              "04-pricing",
+              "05-cart"
+            ],
+            [
+              "06-checkout",
+              "07-header-ui"
+            ],
+            [
+              "08-checkout-ui"
+            ]
+          ],
+          "maxParallelWidth": 5
+        }
+      },
+      "cohesive": {
+        "moduleFolders": 3,
+        "codeFiles": 10,
+        "intraAndCrossModuleEdges": 7,
+        "crossFolderModuleEdges": 2,
+        "crossFolderModuleRatio": 0.286,
+        "dag": {
+          "maxDepth": 3,
+          "levels": [
+            [
+              "02-auth-session"
+            ],
+            [
+              "01-commerce-core"
+            ],
+            [
+              "03-storefront-ui"
+            ]
+          ],
+          "maxParallelWidth": 1
+        }
+      }
+    },
+    "ragRetrieval": {
+      "microFolderLocal": {
+        "overallRecallAt3": 0.681,
+        "overallPrecisionAt3": 0.444,
+        "intraRecallAt3": 1,
+        "crossRecallAt3": 0.361,
+        "crossPrecisionAt3": 0.333,
+        "details": [
+          {
+            "id": "Q01",
+            "type": "intra",
+            "topK": [
+              "01-tokens/tokens.mjs",
+              "01-tokens/rag-skill.md",
+              "01-tokens/styles.css"
+            ],
+            "hits": 1,
+            "recall": 1,
+            "precision": 0.3333333333333333
+          },
+          {
+            "id": "Q02",
+            "type": "intra",
+            "topK": [
+              "02-auth/guard.mjs",
+              "02-auth/rag-skill.md",
+              "02-auth/session.mjs"
+            ],
+            "hits": 2,
+            "recall": 1,
+            "precision": 0.6666666666666666
+          },
+          {
+            "id": "Q03",
+            "type": "intra",
+            "topK": [
+              "03-catalog/filter.mjs",
+              "03-catalog/products.mjs",
+              "03-catalog/rag-skill.md"
+            ],
+            "hits": 2,
+            "recall": 1,
+            "precision": 0.6666666666666666
+          },
+          {
+            "id": "Q04",
+            "type": "intra",
+            "topK": [
+              "04-pricing/discount.mjs",
+              "04-pricing/rag-skill.md",
+              "GLOBAL_RULES.md"
+            ],
+            "hits": 1,
+            "recall": 1,
+            "precision": 0.3333333333333333
+          },
+          {
+            "id": "Q05",
+            "type": "intra",
+            "topK": [
+              "05-cart/store.mjs",
+              "05-cart/events.mjs",
+              "05-cart/rag-skill.md"
+            ],
+            "hits": 2,
+            "recall": 1,
+            "precision": 0.6666666666666666
+          },
+          {
+            "id": "Q06",
+            "type": "intra",
+            "topK": [
+              "07-header-ui/badge.mjs",
+              "07-header-ui/navbar.mjs",
+              "07-header-ui/rag-skill.md"
+            ],
+            "hits": 2,
+            "recall": 1,
+            "precision": 0.6666666666666666
+          },
+          {
+            "id": "Q07",
+            "type": "cross",
+            "topK": [
+              "06-checkout/submit.mjs",
+              "06-checkout/rag-skill.md",
+              "GLOBAL_RULES.md"
+            ],
+            "hits": 1,
+            "recall": 0.3333333333333333,
+            "precision": 0.3333333333333333
+          },
+          {
+            "id": "Q08",
+            "type": "cross",
+            "topK": [
+              "07-header-ui/badge.mjs",
+              "07-header-ui/rag-skill.md",
+              "GLOBAL_RULES.md"
+            ],
+            "hits": 1,
+            "recall": 0.5,
+            "precision": 0.3333333333333333
+          },
+          {
+            "id": "Q09",
+            "type": "cross",
+            "topK": [
+              "08-checkout-ui/rag-skill.md",
+              "GLOBAL_RULES.md",
+              "08-checkout-ui/form.mjs"
+            ],
+            "hits": 1,
+            "recall": 0.3333333333333333,
+            "precision": 0.3333333333333333
+          },
+          {
+            "id": "Q10",
+            "type": "cross",
+            "topK": [
+              "06-checkout/validator.mjs",
+              "06-checkout/submit.mjs",
+              "06-checkout/rag-skill.md"
+            ],
+            "hits": 1,
+            "recall": 0.3333333333333333,
+            "precision": 0.3333333333333333
+          },
+          {
+            "id": "Q11",
+            "type": "cross",
+            "topK": [
+              "08-checkout-ui/summary.mjs",
+              "08-checkout-ui/form.mjs",
+              "08-checkout-ui/rag-skill.md"
+            ],
+            "hits": 1,
+            "recall": 0.3333333333333333,
+            "precision": 0.3333333333333333
+          },
+          {
+            "id": "Q12",
+            "type": "cross",
+            "topK": [
+              "06-checkout/submit.mjs",
+              "06-checkout/rag-skill.md",
+              "06-checkout/validator.mjs"
+            ],
+            "hits": 1,
+            "recall": 0.3333333333333333,
+            "precision": 0.3333333333333333
+          }
+        ]
+      },
+      "cohesiveModuleLocal": {
+        "overallRecallAt3": 0.833,
+        "overallPrecisionAt3": 0.444,
+        "intraRecallAt3": 1,
+        "crossRecallAt3": 0.667,
+        "crossPrecisionAt3": 0.5,
+        "details": [
+          {
+            "id": "Q01",
+            "type": "intra",
+            "topK": [
+              "03-storefront-ui/tokens.mjs",
+              "03-storefront-ui/checkout-ui.mjs",
+              "03-storefront-ui/styles.css"
+            ],
+            "hits": 1,
+            "recall": 1,
+            "precision": 0.3333333333333333
+          },
+          {
+            "id": "Q02",
+            "type": "intra",
+            "topK": [
+              "02-auth-session/guard.mjs",
+              "02-auth-session/session.mjs",
+              "02-auth-session/rag-skill.md"
+            ],
+            "hits": 2,
+            "recall": 1,
+            "precision": 0.6666666666666666
+          },
+          {
+            "id": "Q03",
+            "type": "intra",
+            "topK": [
+              "01-commerce-core/products.mjs",
+              "01-commerce-core/cart.mjs",
+              "01-commerce-core/checkout.mjs"
+            ],
+            "hits": 1,
+            "recall": 1,
+            "precision": 0.3333333333333333
+          },
+          {
+            "id": "Q04",
+            "type": "intra",
+            "topK": [
+              "01-commerce-core/pricing.mjs",
+              "01-commerce-core/rag-skill.md",
+              "01-commerce-core/cart.mjs"
+            ],
+            "hits": 1,
+            "recall": 1,
+            "precision": 0.3333333333333333
+          },
+          {
+            "id": "Q05",
+            "type": "intra",
+            "topK": [
+              "01-commerce-core/cart.mjs",
+              "01-commerce-core/checkout.mjs",
+              "01-commerce-core/pricing.mjs"
+            ],
+            "hits": 1,
+            "recall": 1,
+            "precision": 0.3333333333333333
+          },
+          {
+            "id": "Q06",
+            "type": "intra",
+            "topK": [
+              "03-storefront-ui/tokens.mjs",
+              "03-storefront-ui/header.mjs",
+              "03-storefront-ui/styles.css"
+            ],
+            "hits": 1,
+            "recall": 1,
+            "precision": 0.3333333333333333
+          },
+          {
+            "id": "Q07",
+            "type": "cross",
+            "topK": [
+              "01-commerce-core/pricing.mjs",
+              "01-commerce-core/rag-skill.md",
+              "01-commerce-core/checkout.mjs"
+            ],
+            "hits": 2,
+            "recall": 1,
+            "precision": 0.6666666666666666
+          },
+          {
+            "id": "Q08",
+            "type": "cross",
+            "topK": [
+              "03-storefront-ui/header.mjs",
+              "03-storefront-ui/tokens.mjs",
+              "03-storefront-ui/checkout-ui.mjs"
+            ],
+            "hits": 1,
+            "recall": 0.5,
+            "precision": 0.3333333333333333
+          },
+          {
+            "id": "Q09",
+            "type": "cross",
+            "topK": [
+              "03-storefront-ui/styles.css",
+              "03-storefront-ui/tokens.mjs",
+              "03-storefront-ui/rag-skill.md"
+            ],
+            "hits": 1,
+            "recall": 0.3333333333333333,
+            "precision": 0.3333333333333333
+          },
+          {
+            "id": "Q10",
+            "type": "cross",
+            "topK": [
+              "02-auth-session/session.mjs",
+              "02-auth-session/guard.mjs",
+              "02-auth-session/rag-skill.md"
+            ],
+            "hits": 1,
+            "recall": 0.5,
+            "precision": 0.3333333333333333
+          },
+          {
+            "id": "Q11",
+            "type": "cross",
+            "topK": [
+              "03-storefront-ui/tokens.mjs",
+              "03-storefront-ui/checkout-ui.mjs",
+              "03-storefront-ui/rag-skill.md"
+            ],
+            "hits": 2,
+            "recall": 0.6666666666666666,
+            "precision": 0.6666666666666666
+          },
+          {
+            "id": "Q12",
+            "type": "cross",
+            "topK": [
+              "01-commerce-core/pricing.mjs",
+              "01-commerce-core/cart.mjs",
+              "01-commerce-core/checkout.mjs"
+            ],
+            "hits": 2,
+            "recall": 1,
+            "precision": 0.6666666666666666
+          }
+        ]
+      },
+      "contractAugmented": {
+        "overallRecallAt3": 0.833,
+        "overallPrecisionAt3": 0.583,
+        "intraRecallAt3": 1,
+        "crossRecallAt3": 0.667,
+        "crossPrecisionAt3": 0.611,
+        "details": [
+          {
+            "id": "Q01",
+            "type": "intra",
+            "topK": [
+              "01-tokens/tokens.mjs",
+              "01-tokens/rag-skill.md",
+              "01-tokens/styles.css"
+            ],
+            "hits": 1,
+            "recall": 1,
+            "precision": 0.3333333333333333
+          },
+          {
+            "id": "Q02",
+            "type": "intra",
+            "topK": [
+              "02-auth/guard.mjs",
+              "02-auth/rag-skill.md",
+              "02-auth/session.mjs"
+            ],
+            "hits": 2,
+            "recall": 1,
+            "precision": 0.6666666666666666
+          },
+          {
+            "id": "Q03",
+            "type": "intra",
+            "topK": [
+              "03-catalog/filter.mjs",
+              "03-catalog/products.mjs",
+              "03-catalog/rag-skill.md"
+            ],
+            "hits": 2,
+            "recall": 1,
+            "precision": 0.6666666666666666
+          },
+          {
+            "id": "Q04",
+            "type": "intra",
+            "topK": [
+              "04-pricing/discount.mjs",
+              "04-pricing/rag-skill.md",
+              "GLOBAL_RULES.md"
+            ],
+            "hits": 1,
+            "recall": 1,
+            "precision": 0.3333333333333333
+          },
+          {
+            "id": "Q05",
+            "type": "intra",
+            "topK": [
+              "05-cart/store.mjs",
+              "05-cart/events.mjs",
+              "05-cart/rag-skill.md"
+            ],
+            "hits": 2,
+            "recall": 1,
+            "precision": 0.6666666666666666
+          },
+          {
+            "id": "Q06",
+            "type": "intra",
+            "topK": [
+              "07-header-ui/navbar.mjs",
+              "07-header-ui/badge.mjs",
+              "07-header-ui/rag-skill.md"
+            ],
+            "hits": 2,
+            "recall": 1,
+            "precision": 0.6666666666666666
+          },
+          {
+            "id": "Q07",
+            "type": "cross",
+            "topK": [
+              "06-checkout/submit.mjs",
+              "04-pricing/tax.mjs",
+              "04-pricing/rag-skill.md"
+            ],
+            "hits": 2,
+            "recall": 0.6666666666666666,
+            "precision": 0.6666666666666666
+          },
+          {
+            "id": "Q08",
+            "type": "cross",
+            "topK": [
+              "05-cart/store.mjs",
+              "05-cart/rag-skill.md",
+              "07-header-ui/badge.mjs"
+            ],
+            "hits": 2,
+            "recall": 1,
+            "precision": 0.6666666666666666
+          },
+          {
+            "id": "Q09",
+            "type": "cross",
+            "topK": [
+              "01-tokens/tokens.mjs",
+              "01-tokens/styles.css",
+              "08-checkout-ui/rag-skill.md"
+            ],
+            "hits": 1,
+            "recall": 0.3333333333333333,
+            "precision": 0.3333333333333333
+          },
+          {
+            "id": "Q10",
+            "type": "cross",
+            "topK": [
+              "02-auth/session.mjs",
+              "06-checkout/validator.mjs",
+              "06-checkout/submit.mjs"
+            ],
+            "hits": 2,
+            "recall": 0.6666666666666666,
+            "precision": 0.6666666666666666
+          },
+          {
+            "id": "Q11",
+            "type": "cross",
+            "topK": [
+              "08-checkout-ui/summary.mjs",
+              "08-checkout-ui/form.mjs",
+              "01-tokens/tokens.mjs"
+            ],
+            "hits": 2,
+            "recall": 0.6666666666666666,
+            "precision": 0.6666666666666666
+          },
+          {
+            "id": "Q12",
+            "type": "cross",
+            "topK": [
+              "contracts/contracts.mjs",
+              "06-checkout/submit.mjs",
+              "04-pricing/tax.mjs"
+            ],
+            "hits": 2,
+            "recall": 0.6666666666666666,
+            "precision": 0.6666666666666666
+          }
+        ]
+      }
+    }
+  },
+  "exp2": {
+    "totalFaults": 6,
+    "localUnitPassCount": 6,
+    "integrationFailCount": 6,
+    "silentFailureCount": 5,
+    "detectableFromCompactCount": 1,
+    "detectableFromDetailedCount": 6,
+    "caughtByContractCount": 6,
+    "compactBlindRate": 0.833,
+    "detailedBlindRate": 0,
+    "cases": [
+      {
+        "id": "F1_UNIT_MISMATCH",
+        "title": "UI summary hiểu nhầm cents thành dollars ($1999.00 thay vì $19.99)",
+        "silentFailure": true,
+        "localUnitTestPass": true,
+        "integrationTestPass": false,
+        "detectableFromCompactChangelog": false,
+        "detectableFromDetailedChangelog": true,
+        "caughtByContractCheck": true,
+        "contractError": "[CONTRACT:ui-unit] expected \"$19.99\" for 1999 cents, got \"$1999.00\""
+      },
+      {
+        "id": "F2_SCHEMA_DRIFT",
+        "title": "checkout/validator đọc session.user_id thay vì session.userId",
+        "silentFailure": false,
+        "localUnitTestPass": true,
+        "integrationTestPass": false,
+        "detectableFromCompactChangelog": false,
+        "detectableFromDetailedChangelog": true,
+        "caughtByContractCheck": true,
+        "contractError": "[CONTRACT:session] session.userId must be a non-empty string, keys=user_id,roles"
+      },
+      {
+        "id": "F3_EVENT_MISMATCH",
+        "title": "header-ui/badge nghe sự kiện cart:changed và đọc totalItems",
+        "silentFailure": true,
+        "localUnitTestPass": true,
+        "integrationTestPass": false,
+        "detectableFromCompactChangelog": true,
+        "detectableFromDetailedChangelog": true,
+        "caughtByContractCheck": true,
+        "contractError": "[CONTRACT:event] expected eventName \"cart:updated\", got \"cart:changed\""
+      },
+      {
+        "id": "F4_CROSS_CUTTING_TAX_ORDER",
+        "title": "checkout/submit tính thuế và ngưỡng free shipping trước khi giảm giá",
+        "silentFailure": true,
+        "localUnitTestPass": true,
+        "integrationTestPass": false,
+        "detectableFromCompactChangelog": false,
+        "detectableFromDetailedChangelog": true,
+        "caughtByContractCheck": true,
+        "contractError": "[CONTRACT:tax] expected taxCents=480 (10% after discount), got 600"
+      },
+      {
+        "id": "F5_CSS_ZINDEX_DOM_COLLISION",
+        "title": "checkout modal z-index: 30 (< navbar 40) và trùng DOM ID #cart-total",
+        "silentFailure": true,
+        "localUnitTestPass": true,
+        "integrationTestPass": false,
+        "detectableFromCompactChangelog": false,
+        "detectableFromDetailedChangelog": true,
+        "caughtByContractCheck": true,
+        "contractError": "[CONTRACT:ui] modal z-index (30) must be strictly greater than navbar z-index (40)"
+      },
+      {
+        "id": "F6_RAG_LOCAL_BLINDNESS",
+        "title": "checkout/submit cộng dồn coupon thứ 2 vì RAG cục bộ không thấy luật pricing",
+        "silentFailure": true,
+        "localUnitTestPass": true,
+        "integrationTestPass": false,
+        "detectableFromCompactChangelog": false,
+        "detectableFromDetailedChangelog": true,
+        "caughtByContractCheck": true,
+        "contractError": "[CONTRACT:discount] coupon stacking forbidden, applied=SAVE20,SAVE10"
+      }
+    ]
+  },
+  "exp3": {
+    "calibrationSource": {
+      "fromExp1": {
+        "globalRulesTokens": 698,
+        "contractsTokens": 1316,
+        "avgCodeFileTokens": 249,
+        "avgRagSkillTokens": 128,
+        "changelogCompactTotalTokens": 567,
+        "changelogCompactPerModuleTokens": 71,
+        "memoryNotesTokens": 215,
+        "changelogDetailedTotalTokens": 1495,
+        "changelogDetailedPerModuleTokens": 187,
+        "microTotalCodeTokens": 3990,
+        "cohesiveTotalCodeTokens": 3279,
+        "microCrossFolderRatio": 0.8,
+        "cohesiveCrossFolderRatio": 0.2857142857142857
+      },
+      "fromExp2": {
+        "compactBlindRate": 0.833,
+        "detailedBlindRate": 0,
+        "silentFailureCount": 5,
+        "totalFaults": 6
+      }
+    },
+    "formulas": {
+      "effectiveCost": "staticPrefix * cacheHitRate * 0.1 + staticPrefix * (1 - cacheHitRate) + dynamicTokens",
+      "totalEffective": "effectiveCostTokens + reworkTokens",
+      "crossEdges": "round(N * 1.125) calibrated from webapp-micro (9 cross-folder module edges / 8 modules)"
+    },
+    "scaleSweep": [
+      {
+        "modules": 4,
+        "crossEdges": 5,
+        "strategies": {
+          "singleContext": {
+            "peakContextTokens": 3202,
+            "grossInputTokens": 9052,
+            "effectiveCostTokens": 4337,
+            "reworkTokens": 253,
+            "totalEffectiveTokens": 4590,
+            "wallClockRounds": 4,
+            "expectedIntegrationDefects": 0.13
+          },
+          "seqResetCompact": {
+            "peakContextTokens": 1823,
+            "grossInputTokens": 6866,
+            "effectiveCostTokens": 3930,
+            "reworkTokens": 1882,
+            "totalEffectiveTokens": 5812,
+            "wallClockRounds": 5,
+            "expectedIntegrationDefects": 0.55
+          },
+          "seqResetDetailed": {
+            "peakContextTokens": 2072,
+            "grossInputTokens": 7166,
+            "effectiveCostTokens": 4348,
+            "reworkTokens": 1695,
+            "totalEffectiveTokens": 6043,
+            "wallClockRounds": 5,
+            "expectedIntegrationDefects": 0.2
+          },
+          "subagentLoose": {
+            "peakContextTokens": 1504,
+            "grossInputTokens": 6998,
+            "effectiveCostTokens": 4483,
+            "reworkTokens": 2137,
+            "totalEffectiveTokens": 6620,
+            "wallClockRounds": 2,
+            "expectedIntegrationDefects": 1.1
+          },
+          "subagentContractDag": {
+            "peakContextTokens": 2820,
+            "grossInputTokens": 15752,
+            "effectiveCostTokens": 8502,
+            "reworkTokens": 134,
+            "totalEffectiveTokens": 8636,
+            "wallClockRounds": 5,
+            "expectedIntegrationDefects": 0.07
+          }
+        }
+      },
+      {
+        "modules": 8,
+        "crossEdges": 9,
+        "strategies": {
+          "singleContext": {
+            "peakContextTokens": 5706,
+            "grossInputTokens": 28120,
+            "effectiveCostTokens": 11479,
+            "reworkTokens": 447,
+            "totalEffectiveTokens": 11926,
+            "wallClockRounds": 8,
+            "expectedIntegrationDefects": 0.23
+          },
+          "seqResetCompact": {
+            "peakContextTokens": 2107,
+            "grossInputTokens": 14868,
+            "effectiveCostTokens": 8178,
+            "reworkTokens": 2714,
+            "totalEffectiveTokens": 10892,
+            "wallClockRounds": 9,
+            "expectedIntegrationDefects": 0.99
+          },
+          "seqResetDetailed": {
+            "peakContextTokens": 2820,
+            "grossInputTokens": 17324,
+            "effectiveCostTokens": 9534,
+            "reworkTokens": 2642,
+            "totalEffectiveTokens": 12176,
+            "wallClockRounds": 9,
+            "expectedIntegrationDefects": 0.36
+          },
+          "subagentLoose": {
+            "peakContextTokens": 1504,
+            "grossInputTokens": 13298,
+            "effectiveCostTokens": 8771,
+            "reworkTokens": 3847,
+            "totalEffectiveTokens": 12618,
+            "wallClockRounds": 3,
+            "expectedIntegrationDefects": 1.98
+          },
+          "subagentContractDag": {
+            "peakContextTokens": 2820,
+            "grossInputTokens": 27476,
+            "effectiveCostTokens": 14426,
+            "reworkTokens": 268,
+            "totalEffectiveTokens": 14694,
+            "wallClockRounds": 5,
+            "expectedIntegrationDefects": 0.14
+          }
+        }
+      },
+      {
+        "modules": 16,
+        "crossEdges": 18,
+        "strategies": {
+          "singleContext": {
+            "peakContextTokens": 10714,
+            "grossInputTokens": 96304,
+            "effectiveCostTokens": 34177,
+            "reworkTokens": 874,
+            "totalEffectiveTokens": 35051,
+            "wallClockRounds": 16,
+            "expectedIntegrationDefects": 0.45
+          },
+          "seqResetCompact": {
+            "peakContextTokens": 2675,
+            "grossInputTokens": 34280,
+            "effectiveCostTokens": 17628,
+            "reworkTokens": 4514,
+            "totalEffectiveTokens": 22142,
+            "wallClockRounds": 17,
+            "expectedIntegrationDefects": 1.98
+          },
+          "seqResetDetailed": {
+            "peakContextTokens": 4316,
+            "grossInputTokens": 46616,
+            "effectiveCostTokens": 22418,
+            "reworkTokens": 4586,
+            "totalEffectiveTokens": 27004,
+            "wallClockRounds": 17,
+            "expectedIntegrationDefects": 0.72
+          },
+          "subagentLoose": {
+            "peakContextTokens": 1834,
+            "grossInputTokens": 25898,
+            "effectiveCostTokens": 17347,
+            "reworkTokens": 7694,
+            "totalEffectiveTokens": 25041,
+            "wallClockRounds": 5,
+            "expectedIntegrationDefects": 3.96
+          },
+          "subagentContractDag": {
+            "peakContextTokens": 3150,
+            "grossInputTokens": 50924,
+            "effectiveCostTokens": 26274,
+            "reworkTokens": 517,
+            "totalEffectiveTokens": 26791,
+            "wallClockRounds": 7,
+            "expectedIntegrationDefects": 0.27
+          }
+        }
+      },
+      {
+        "modules": 32,
+        "crossEdges": 36,
+        "strategies": {
+          "singleContext": {
+            "peakContextTokens": 20730,
+            "grossInputTokens": 352864,
+            "effectiveCostTokens": 113225,
+            "reworkTokens": 1749,
+            "totalEffectiveTokens": 114974,
+            "wallClockRounds": 32,
+            "expectedIntegrationDefects": 0.9
+          },
+          "seqResetCompact": {
+            "peakContextTokens": 3811,
+            "grossInputTokens": 86736,
+            "effectiveCostTokens": 40345,
+            "reworkTokens": 8115,
+            "totalEffectiveTokens": 48460,
+            "wallClockRounds": 33,
+            "expectedIntegrationDefects": 3.96
+          },
+          "seqResetDetailed": {
+            "peakContextTokens": 7308,
+            "grossInputTokens": 141104,
+            "effectiveCostTokens": 58241,
+            "reworkTokens": 8475,
+            "totalEffectiveTokens": 66716,
+            "wallClockRounds": 33,
+            "expectedIntegrationDefects": 1.44
+          },
+          "subagentLoose": {
+            "peakContextTokens": 2970,
+            "grossInputTokens": 51098,
+            "effectiveCostTokens": 34499,
+            "reworkTokens": 15389,
+            "totalEffectiveTokens": 49888,
+            "wallClockRounds": 9,
+            "expectedIntegrationDefects": 7.92
+          },
+          "subagentContractDag": {
+            "peakContextTokens": 4286,
+            "grossInputTokens": 97820,
+            "effectiveCostTokens": 49970,
+            "reworkTokens": 1033,
+            "totalEffectiveTokens": 51003,
+            "wallClockRounds": 11,
+            "expectedIntegrationDefects": 0.54
+          }
+        }
+      },
+      {
+        "modules": 64,
+        "crossEdges": 72,
+        "strategies": {
+          "singleContext": {
+            "peakContextTokens": 40762,
+            "grossInputTokens": 1346752,
+            "effectiveCostTokens": 405937,
+            "reworkTokens": 3497,
+            "totalEffectiveTokens": 409434,
+            "wallClockRounds": 64,
+            "expectedIntegrationDefects": 1.8
+          },
+          "seqResetCompact": {
+            "peakContextTokens": 6083,
+            "grossInputTokens": 246176,
+            "effectiveCostTokens": 101047,
+            "reworkTokens": 15317,
+            "totalEffectiveTokens": 116364,
+            "wallClockRounds": 65,
+            "expectedIntegrationDefects": 7.92
+          },
+          "seqResetDetailed": {
+            "peakContextTokens": 13292,
+            "grossInputTokens": 473696,
+            "effectiveCostTokens": 170098,
+            "reworkTokens": 16252,
+            "totalEffectiveTokens": 186350,
+            "wallClockRounds": 65,
+            "expectedIntegrationDefects": 2.88
+          },
+          "subagentLoose": {
+            "peakContextTokens": 5242,
+            "grossInputTokens": 101498,
+            "effectiveCostTokens": 68803,
+            "reworkTokens": 30777,
+            "totalEffectiveTokens": 99580,
+            "wallClockRounds": 17,
+            "expectedIntegrationDefects": 15.84
+          },
+          "subagentContractDag": {
+            "peakContextTokens": 6558,
+            "grossInputTokens": 191612,
+            "effectiveCostTokens": 97362,
+            "reworkTokens": 2067,
+            "totalEffectiveTokens": 99429,
+            "wallClockRounds": 19,
+            "expectedIntegrationDefects": 1.08
+          }
+        }
+      }
+    ],
+    "granularitySweep": [
+      {
+        "filesPerFolder": 2,
+        "folderCount": 32,
+        "crossEdgeRatio": 0.85,
+        "estimatedCrossEdges": 39,
+        "peakContextTokens": 4912,
+        "grossInputTokens": 121968,
+        "overheadTokens": 106032,
+        "overheadRatio": 6.65,
+        "effectiveCostTokens": 50210,
+        "seqRounds": 32
+      },
+      {
+        "filesPerFolder": 4,
+        "folderCount": 16,
+        "crossEdgeRatio": 0.642,
+        "estimatedCrossEdges": 30,
+        "peakContextTokens": 4319,
+        "grossInputTokens": 60584,
+        "overheadTokens": 44648,
+        "overheadRatio": 2.8,
+        "effectiveCostTokens": 31248,
+        "seqRounds": 16
+      },
+      {
+        "filesPerFolder": 8,
+        "folderCount": 8,
+        "crossEdgeRatio": 0.447,
+        "estimatedCrossEdges": 21,
+        "peakContextTokens": 4792,
+        "grossInputTokens": 36348,
+        "overheadTokens": 20412,
+        "overheadRatio": 1.28,
+        "effectiveCostTokens": 23316,
+        "seqRounds": 8
+      },
+      {
+        "filesPerFolder": 16,
+        "folderCount": 4,
+        "crossEdgeRatio": 0.312,
+        "estimatedCrossEdges": 14,
+        "peakContextTokens": 6544,
+        "grossInputTokens": 25750,
+        "overheadTokens": 9814,
+        "overheadRatio": 0.62,
+        "effectiveCostTokens": 19644,
+        "seqRounds": 4
+      }
+    ],
+    "sensitivity": [
+      {
+        "scenario": "Base (cache 80%, orch 180t, fix 2.5m)",
+        "crossoverModulesVsCompact": 64,
+        "at64Modules": {
+          "seqCompactTotal": 116364,
+          "seqDetailedTotal": 186350,
+          "subagentLooseTotal": 99580,
+          "subagentContractTotal": 99429,
+          "seqRounds": 65,
+          "subagentDagRounds": 19
+        }
+      },
+      {
+        "scenario": "Favorable to Seq-Reset (cache 90%, orch 400t, fix 1.5m)",
+        "crossoverModulesVsCompact": null,
+        "at64Modules": {
+          "seqCompactTotal": 94277,
+          "seqDetailedTotal": 146965,
+          "subagentLooseTotal": 101742,
+          "subagentContractTotal": 101744,
+          "seqRounds": 65,
+          "subagentDagRounds": 19
+        }
+      },
+      {
+        "scenario": "Favorable to Subagent (cache 0%, orch 80t, fix 3.5m)",
+        "crossoverModulesVsCompact": 32,
+        "at64Modules": {
+          "seqCompactTotal": 265438,
+          "seqDetailedTotal": 491382,
+          "subagentLooseTotal": 133763,
+          "subagentContractTotal": 187279,
+          "seqRounds": 65,
+          "subagentDagRounds": 19
+        }
+      }
+    ]
+  },
+  "exp4": {
+    "exp4A_webappHybridMetrics": {
+      "moduleFolders": 3,
+      "codeFiles": 12,
+      "codeTokens": 3904,
+      "contractsTokens": 1315,
+      "intraAndCrossModuleEdges": 9,
+      "crossFolderModuleEdges": 6,
+      "crossFolderModuleRatio": 0.667,
+      "contractImportEdges": 8,
+      "dag": {
+        "maxDepth": 3,
+        "levels": [
+          [
+            "01-auth-and-tokens"
+          ],
+          [
+            "02-commerce-core"
+          ],
+          [
+            "03-storefront-ui"
+          ]
+        ],
+        "maxParallelWidth": 1
+      },
+      "hybridRag": {
+        "overallRecallAt3": 0.958,
+        "overallPrecisionAt3": 0.556,
+        "intraRecallAt3": 1,
+        "crossRecallAt3": 0.917,
+        "crossPrecisionAt3": 0.667
+      }
+    },
+    "exp4B_faultsOnHybrid": {
+      "totalFaults": 6,
+      "sameModuleCohesionCount": 3,
+      "caughtByContractCount": 6,
+      "cases": [
+        {
+          "id": "F1_UNIT_MISMATCH",
+          "sameModuleCohesion": false,
+          "caughtByContractCheck": true
+        },
+        {
+          "id": "F2_SCHEMA_DRIFT",
+          "sameModuleCohesion": false,
+          "caughtByContractCheck": true
+        },
+        {
+          "id": "F3_EVENT_MISMATCH",
+          "sameModuleCohesion": false,
+          "caughtByContractCheck": true
+        },
+        {
+          "id": "F4_CROSS_CUTTING_TAX_ORDER",
+          "sameModuleCohesion": true,
+          "caughtByContractCheck": true
+        },
+        {
+          "id": "F5_CSS_ZINDEX_DOM_COLLISION",
+          "sameModuleCohesion": true,
+          "caughtByContractCheck": true
+        },
+        {
+          "id": "F6_RAG_LOCAL_BLINDNESS",
+          "sameModuleCohesion": true,
+          "caughtByContractCheck": true
+        }
+      ]
+    },
+    "exp4C_fairSweep3Agents": [
+      {
+        "totalFiles": 16,
+        "cohesiveModules": 3,
+        "microSeqCompact": {
+          "folders": 8,
+          "peakContextTokens": 2107,
+          "totalEffectiveTokens": 10892,
+          "wallClockRounds": 9,
+          "expectedDefects": 0.99,
+          "speedupVsMicroSeq": 1
+        },
+        "hybridSeq": {
+          "folders": 3,
+          "peakContextTokens": 3920,
+          "totalEffectiveTokens": 9371,
+          "wallClockRounds": 4,
+          "expectedDefects": 0.06,
+          "speedupVsMicroSeq": 2.25
+        },
+        "hybrid3Agent_1Orch2W": {
+          "folders": 3,
+          "peakContextTokens": 3887,
+          "totalEffectiveTokens": 10455,
+          "wallClockRounds": 5,
+          "expectedDefects": 0.07,
+          "speedupVsMicroSeq": 1.8
+        },
+        "hybrid3Agent_3W": {
+          "folders": 3,
+          "peakContextTokens": 3815,
+          "totalEffectiveTokens": 10239,
+          "wallClockRounds": 5,
+          "expectedDefects": 0.07,
+          "speedupVsMicroSeq": 1.8
+        },
+        "hybridAdaptive3A": {
+          "mode": "hybrid-seq",
+          "folders": 3,
+          "peakContextTokens": 3920,
+          "totalEffectiveTokens": 9371,
+          "wallClockRounds": 4,
+          "expectedDefects": 0.06,
+          "speedupVsMicroSeq": 2.25
+        }
+      },
+      {
+        "totalFiles": 32,
+        "cohesiveModules": 6,
+        "microSeqCompact": {
+          "folders": 16,
+          "peakContextTokens": 2675,
+          "totalEffectiveTokens": 22142,
+          "wallClockRounds": 17,
+          "expectedDefects": 1.98,
+          "speedupVsMicroSeq": 1
+        },
+        "hybridSeq": {
+          "folders": 6,
+          "peakContextTokens": 4133,
+          "totalEffectiveTokens": 16846,
+          "wallClockRounds": 7,
+          "expectedDefects": 0.1,
+          "speedupVsMicroSeq": 2.43
+        },
+        "hybrid3Agent_1Orch2W": {
+          "folders": 6,
+          "peakContextTokens": 3887,
+          "totalEffectiveTokens": 18238,
+          "wallClockRounds": 6,
+          "expectedDefects": 0.11,
+          "speedupVsMicroSeq": 2.83
+        },
+        "hybrid3Agent_3W": {
+          "folders": 6,
+          "peakContextTokens": 3815,
+          "totalEffectiveTokens": 17806,
+          "wallClockRounds": 6,
+          "expectedDefects": 0.11,
+          "speedupVsMicroSeq": 2.83
+        },
+        "hybridAdaptive3A": {
+          "mode": "hybrid-seq",
+          "folders": 6,
+          "peakContextTokens": 4133,
+          "totalEffectiveTokens": 16846,
+          "wallClockRounds": 7,
+          "expectedDefects": 0.1,
+          "speedupVsMicroSeq": 2.43
+        }
+      },
+      {
+        "totalFiles": 64,
+        "cohesiveModules": 11,
+        "microSeqCompact": {
+          "folders": 32,
+          "peakContextTokens": 3811,
+          "totalEffectiveTokens": 48460,
+          "wallClockRounds": 33,
+          "expectedDefects": 3.96,
+          "speedupVsMicroSeq": 1
+        },
+        "hybridSeq": {
+          "folders": 11,
+          "peakContextTokens": 4488,
+          "totalEffectiveTokens": 29802,
+          "wallClockRounds": 12,
+          "expectedDefects": 0.2,
+          "speedupVsMicroSeq": 2.75
+        },
+        "hybrid3Agent_1Orch2W": {
+          "folders": 11,
+          "peakContextTokens": 3887,
+          "totalEffectiveTokens": 31345,
+          "wallClockRounds": 8,
+          "expectedDefects": 0.22,
+          "speedupVsMicroSeq": 4.13
+        },
+        "hybrid3Agent_3W": {
+          "folders": 11,
+          "peakContextTokens": 3815,
+          "totalEffectiveTokens": 30553,
+          "wallClockRounds": 8,
+          "expectedDefects": 0.22,
+          "speedupVsMicroSeq": 4.13
+        },
+        "hybridAdaptive3A": {
+          "mode": "3-agent-parallel (3W)",
+          "folders": 11,
+          "peakContextTokens": 3815,
+          "totalEffectiveTokens": 30553,
+          "wallClockRounds": 8,
+          "expectedDefects": 0.22,
+          "speedupVsMicroSeq": 4.13
+        }
+      },
+      {
+        "totalFiles": 128,
+        "cohesiveModules": 22,
+        "microSeqCompact": {
+          "folders": 64,
+          "peakContextTokens": 6083,
+          "totalEffectiveTokens": 116364,
+          "wallClockRounds": 65,
+          "expectedDefects": 7.92,
+          "speedupVsMicroSeq": 1
+        },
+        "hybridSeq": {
+          "folders": 22,
+          "peakContextTokens": 5269,
+          "totalEffectiveTokens": 59995,
+          "wallClockRounds": 23,
+          "expectedDefects": 0.4,
+          "speedupVsMicroSeq": 2.83
+        },
+        "hybrid3Agent_1Orch2W": {
+          "folders": 22,
+          "peakContextTokens": 3887,
+          "totalEffectiveTokens": 60112,
+          "wallClockRounds": 14,
+          "expectedDefects": 0.44,
+          "speedupVsMicroSeq": 4.64
+        },
+        "hybrid3Agent_3W": {
+          "folders": 22,
+          "peakContextTokens": 3815,
+          "totalEffectiveTokens": 58528,
+          "wallClockRounds": 10,
+          "expectedDefects": 0.44,
+          "speedupVsMicroSeq": 6.5
+        },
+        "hybridAdaptive3A": {
+          "mode": "3-agent-parallel (3W)",
+          "folders": 22,
+          "peakContextTokens": 3815,
+          "totalEffectiveTokens": 58528,
+          "wallClockRounds": 10,
+          "expectedDefects": 0.44,
+          "speedupVsMicroSeq": 6.5
+        }
+      },
+      {
+        "totalFiles": 256,
+        "cohesiveModules": 43,
+        "microSeqCompact": {
+          "folders": 128,
+          "peakContextTokens": 10627,
+          "totalEffectiveTokens": 313245,
+          "wallClockRounds": 129,
+          "expectedDefects": 15.84,
+          "speedupVsMicroSeq": 1
+        },
+        "hybridSeq": {
+          "folders": 43,
+          "peakContextTokens": 6760,
+          "totalEffectiveTokens": 124309,
+          "wallClockRounds": 44,
+          "expectedDefects": 0.78,
+          "speedupVsMicroSeq": 2.93
+        },
+        "hybrid3Agent_1Orch2W": {
+          "folders": 43,
+          "peakContextTokens": 5067,
+          "totalEffectiveTokens": 115031,
+          "wallClockRounds": 25,
+          "expectedDefects": 0.86,
+          "speedupVsMicroSeq": 5.16
+        },
+        "hybrid3Agent_3W": {
+          "folders": 43,
+          "peakContextTokens": 5067,
+          "totalEffectiveTokens": 111935,
+          "wallClockRounds": 17,
+          "expectedDefects": 0.86,
+          "speedupVsMicroSeq": 7.59
+        },
+        "hybridAdaptive3A": {
+          "mode": "3-agent-parallel (3W)",
+          "folders": 43,
+          "peakContextTokens": 5067,
+          "totalEffectiveTokens": 111935,
+          "wallClockRounds": 17,
+          "expectedDefects": 0.86,
+          "speedupVsMicroSeq": 7.59
+        }
+      }
+    ],
+    "exp4D_stressTests": {
+      "churnStressAt128Files": [
+        {
+          "churnPercent": 0,
+          "hybridSeqTokens": 59995,
+          "hybridSeqRounds": 23,
+          "hybridSeqDefects": 0.4,
+          "agent1o2wTokens": 60112,
+          "agent1o2wRounds": 14,
+          "agent1o2wDefects": 0.44,
+          "agent3wTokens": 58528,
+          "agent3wRounds": 10,
+          "agent3wDefects": 0.44
+        },
+        {
+          "churnPercent": 15,
+          "hybridSeqTokens": 64197,
+          "hybridSeqRounds": 25,
+          "hybridSeqDefects": 0.52,
+          "agent1o2wTokens": 72455,
+          "agent1o2wRounds": 17,
+          "agent1o2wDefects": 0.9,
+          "agent3wTokens": 72622,
+          "agent3wRounds": 12,
+          "agent3wDefects": 0.9
+        },
+        {
+          "churnPercent": 30,
+          "hybridSeqTokens": 69799,
+          "hybridSeqRounds": 27,
+          "hybridSeqDefects": 0.68,
+          "agent1o2wTokens": 84798,
+          "agent1o2wRounds": 19,
+          "agent1o2wDefects": 1.36,
+          "agent3wTokens": 88826,
+          "agent3wRounds": 15,
+          "agent3wDefects": 1.36
+        },
+        {
+          "churnPercent": 50,
+          "hybridSeqTokens": 75402,
+          "hybridSeqRounds": 29,
+          "hybridSeqDefects": 0.84,
+          "agent1o2wTokens": 99821,
+          "agent1o2wRounds": 22,
+          "agent1o2wDefects": 1.98,
+          "agent3wTokens": 107638,
+          "agent3wRounds": 17,
+          "agent3wDefects": 1.98
+        }
+      ],
+      "narrowDagStressAt128Files": [
+        {
+          "maxParallelWidth": 1,
+          "hybridSeqRounds": 23,
+          "agent1o2wRounds": 24,
+          "agent3wRounds": 24,
+          "speedup3wVsHybridSeq": 0.96
+        },
+        {
+          "maxParallelWidth": 2,
+          "hybridSeqRounds": 23,
+          "agent1o2wRounds": 14,
+          "agent3wRounds": 14,
+          "speedup3wVsHybridSeq": 1.64
+        },
+        {
+          "maxParallelWidth": 3,
+          "hybridSeqRounds": 23,
+          "agent1o2wRounds": 14,
+          "agent3wRounds": 10,
+          "speedup3wVsHybridSeq": 2.3
+        }
+      ]
+    }
+  }
+}

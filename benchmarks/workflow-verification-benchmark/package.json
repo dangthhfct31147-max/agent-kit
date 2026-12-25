@@ -1,0 +1,11 @@
+{
+  "name": "workflow-verification-benchmark",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "description": "Reproducible benchmark comparing Micro-folder Sequential Context Reset vs Subagent architectures",
+  "scripts": {
+    "test": "node --test tests/webapp.test.mjs",
+    "bench": "node run-all.mjs"
+  }
+}
