@@ -1,20 +1,20 @@
-# Kiểm hồi quy và nghiệm thu Codex · 24/12/2026
+# Regression Checks and Codex Acceptance — Dec 24, 2026
 
-Đã kiểm trên Windows, Node 26.15.1, Codex CLI 0.180.0-alpha.5.1. Phạm vi là Codex. Không đổi cấu hình dịch vụ khác. Không chạy tác vụ nền, ghi memory hoặc lưu transcript. Các thư mục cấu hình này không phải Git checkout. Bản sao riêng và hash trước/sau nằm trong [thư mục sao lưu](../backups/2026-12-24-codex-regression-0808/).
+Verified on Windows, Node 26.15.1, and Codex CLI 0.180.0-alpha.5.1. Scope is Codex only. No other service configs changed, and no background jobs, memory writes, or transcript saves ran. These configuration directories are not Git checkouts. Private backups and before/after hashes live in [the backup folder](../backups/2026-12-24-codex-regression-0808/).
 
-## Kết quả
+## Results
 
-- **M3 cho đọc lịch sử**. So với metadata lịch sử Codex Desktop local của kỳ 10–24/12/2026, hai đầu lúc 07:40:36 UTC+7, loại chat hiện tại. [Helper](../../.codex/skills/build-partner/scripts/session-history.mjs) cũ thấy 16 ID. Bản mới tìm thấy đúng 31/31 ID từ 34 tệp. Có 28 chat chứa tin người dùng trong kỳ. Đọc theo từng ID thu 156 bản ghi sau bộ lọc kỹ thuật, không lỗi đọc. Ba ID có nhiều tệp. Cách đếm trước theo tên tệp chính chỉ thấy 147 bản ghi. Chín bản ghi bổ sung có cả khả năng phát lại khác giờ, không coi là chín yêu cầu mới. Không dùng các số này để suy ra năng suất hay số lỗi.
-- **M3 cho nạp quy tắc**. [Nguồn riêng Codex](../codex-macros.md) được sinh vào AGENTS.md. Đồng bộ lại trả changed=false. Trong cả ProjectOS và aegis_folderflow, `codex debug prompt-input` qua [trình đối chiếu](../tools/check-codex-macros.mjs) xác nhận nạp nguyên văn nguồn mới, đủ 5 macro và đạt 8 phép kiểm so sánh. Không sửa hai dự án. Chưa đánh giá tỷ lệ tuân thủ của mô hình trên nhiệm vụ mới.
-- **M2 cho bộ 24 ca mẫu**. [Bộ kiểm](../tools/codex-regression/README.md) đạt 73 kiểm tra danh mục và 4 kiểm tra hợp đồng CLI. [Build Partner](../../.codex/skills/build-partner/SKILL.md) đạt 20 kiểm thử và quick_validate. Tổng 97 kiểm thử Node. Ca history đã nhận dữ liệu chạy thật và trả mức 3. Các ca mẫu còn lại dùng dữ liệu giả. Chưa chứng minh hiệu quả M4 trên nhiều dự án.
+- **M3 for history reading.** Compared against local Codex Desktop history metadata for Dec 10–24, 2026 (bounded at 07:40:36 UTC+7, excluding the current chat): the old [helper](../../.codex/skills/build-partner/scripts/session-history.mjs) saw 16 IDs, whereas the updated helper found **31/31 IDs** across 34 files (28 chats containing user messages in range). Reading by ID collected 156 records after technical filtering with zero read errors. Three IDs spanned multiple files; counting only primary filenames previously saw 147 records. The 9 extra records may include timestamp-shifted replays and are not treated as 9 new requests or productivity/defect metrics.
+- **M3 for rule loading.** [The Codex-specific source](../codex-macros.md) was generated into `AGENTS.md`. Re-sync returned `changed=false`. In both `ProjectOS` and `aegis_folderflow`, `codex debug prompt-input` piped through [the checker](../tools/check-codex-macros.mjs) confirmed verbatim loading of the new source, all 5 macros, and all 8 comparison checks. Neither project was modified. Model compliance rates on new tasks were not measured.
+- **M2 for the 24-case regression suite.** [The checker suite](../tools/codex-regression/README.md) passed 73 catalog tests and 4 CLI contract tests. [Build Partner](../../.codex/skills/build-partner/SKILL.md) passed 20 tests and `quick_validate`, totaling **97 Node tests**. The `history` case accepted real run data and reported level 3; the remaining cases used mock fixtures. Cross-project M4 gains are not yet proven.
 
-## Kiểm lại khi đổi Node, Codex hoặc quy tắc
+## Re-verify After Changing Node, Codex, or Rules
 
 ```powershell
 $base = 'C:/Users/LEGION/.agent-tooling'
 $qa = "$base/tools/codex-regression"
 node --test "$qa/contracts/acceptance.test.mjs" "$qa/contracts/scenarios.test.mjs" "C:/Users/LEGION/.codex/skills/build-partner/scripts/session-history.test.mjs"
-codex debug prompt-input "Kiểm tra lại lỗi đã sửa" | node "$base/tools/check-codex-macros.mjs"
+codex debug prompt-input "Re-check the fixed bug" | node "$base/tools/check-codex-macros.mjs"
 ```
 
-Khi cần đánh giá lại lịch sử, theo [phạm vi và bộ lọc](../../.codex/skills/build-partner/references/history.md). Khi khôi phục, đối chiếu after.json và giữ các chỉnh sửa mới. Phục hồi nguồn theo before.json, chạy sync-policy.mjs để sinh lại quy tắc và kiểm lần hai. Chỉ gỡ tệp mới sau khi xác nhận không còn tham chiếu và hash vẫn khớp.
+For future history audits, follow [the scope and filter guide](../../.codex/skills/build-partner/references/history.md). When rolling back, compare against `after.json` and preserve newer edits. Restore source files from `before.json`, rerun `sync-policy.mjs`, and verify a second time. Remove new files only after confirming zero remaining references and matching hashes.

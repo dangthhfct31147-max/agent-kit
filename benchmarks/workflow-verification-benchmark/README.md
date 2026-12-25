@@ -1,30 +1,33 @@
 # Workflow Verification Benchmark
 
-Bộ kiểm chứng thực nghiệm tái lập được (thuần Node.js v24 built-in, không dependency ngoài) để so sánh:
+Reproducible empirical benchmark suite (pure Node.js v24 built-ins, zero external dependencies) comparing:
 
-1. **Micro-folder (2 file/folder) + Scoped RAG + Sequential Context Reset + Changelog/Memory (`Seq-Reset`)**
-2. **Subagent song song** — gồm cả hai biến thể:
+1. **Micro-folder (2 files/folder) + Scoped RAG + Sequential Context Reset + Changelog/Memory (`Seq-Reset`)**
+2. **Parallel Subagents** — both variants:
    - `Subagent (Loose / No-Contract)`
    - `Subagent (Contract-First + DAG)`
-3. **Baseline `Single-Context (No Reset)`** và khảo sát độ mịn thư mục (`2`, `4`, `8`, `16` files/folder).
+3. **Baseline `Single-Context (No Reset)`** and folder granularity sweep (`2`, `4`, `8`, `16` files/folder).
 
-## Cấu trúc thư mục
+> **Fixture note:** Source fixtures under `webapp-micro/`, `webapp-cohesive/`, and `webapp-hybrid/` keep their original text unchanged to preserve exact published token and BM25 measurements.
 
-- `webapp-micro/`: Ứng dụng Mini Storefront & Cart Checkout chia 8 folder × 2 file code + `rag-skill.md` + `GLOBAL_RULES.md` + `contracts/contracts.mjs` + `CHANGELOG_COMPACT.md` + `MEMORY_NOTES.md` + `CHANGELOG_DETAILED.md`.
-- `webapp-cohesive/`: Cùng chức năng 100%, gom thành 3 module gắn kết (`01-commerce-core`, `02-auth-session`, `03-storefront-ui`).
-- `tests/webapp.test.mjs`: Bộ unit & integration test chạy chung cho cả hai phiên bản.
-- `experiments/exp1-codebase-metrics.mjs`: Đo token thật (BPE-like regex + `chars/4`), đồ thị static `import`, DAG depth, và BM25 Scoped RAG (`Recall@3`, `Precision@3`) trên 12 truy vấn thật.
-- `experiments/exp2-fault-injection.mjs`: Thực thi thật 6 lỗi tích hợp chéo (`F1..F6`) để đo unit pass, integration fail, lỗi im lặng, mức độ đủ thông tin của compact/detailed changelog, và hiệu quả chặn của `contracts/contracts.mjs`.
-- `experiments/exp3-scale-and-granularity.mjs`: Mô hình hiệu chuẩn từ số liệu thực đo của Exp1 & Exp2 để quét quy mô `N ∈ {4, 8, 16, 32, 64}`, độ mịn folder (64 files cố định), và độ nhạy tham số.
-- `run-all.mjs`: Chạy toàn bộ test + 3 thí nghiệm, kiểm tra sanity, xuất `results/report.json` và `results/summary.md`.
+## Directory Structure
 
-## Cách chạy
+- `webapp-micro/`: Mini Storefront & Cart Checkout app split into 8 folders × 2 code files plus `rag-skill.md`, `GLOBAL_RULES.md`, `contracts/contracts.mjs`, `CHANGELOG_COMPACT.md`, `MEMORY_NOTES.md`, and `CHANGELOG_DETAILED.md`.
+- `webapp-cohesive/`: Same functionality grouped into 3 cohesive modules (`01-commerce-core`, `02-auth-session`, `03-storefront-ui`).
+- `webapp-hybrid/`: Same functionality grouped into 4-file cohesive modules paired with locked `contracts/`.
+- `tests/webapp.test.mjs`: Shared unit and integration test suite run across all three layouts.
+- `experiments/exp1-codebase-metrics.mjs`: Measures exact tokens (BPE-like regex + `chars/4`), static `import` graph, DAG depth, and BM25 Scoped RAG (`Recall@3`, `Precision@3`) on 12 real queries.
+- `experiments/exp2-fault-injection.mjs`: Executes 6 real cross-module integration faults (`F1..F6`) to measure local unit pass, integration fail, silent failures, changelog sufficiency, and `contracts/contracts.mjs` catch rate.
+- `experiments/exp3-scale-and-granularity.mjs`: Calibrated model using Exp1 & Exp2 measurements to sweep scale `N in {4, 8, 16, 32, 64}`, folder granularity (64 fixed files), and parameter sensitivity.
+- `run-all.mjs`: Runs tests and all experiments, validates sanity checks, and writes `results/report.json`, `results/summary.md`, and `results/hybrid-3agent-summary.md`.
+
+## How to Run
 
 ```bash
 node --test tests/webapp.test.mjs && node run-all.mjs
 ```
 
-## Giới hạn phương pháp
+## Methodological Limits
 
-- **Exp1** và **Exp2** là đo trực tiếp trên mã nguồn và thực thi test thật.
-- **Exp3** là mô hình toán học hiệu chuẩn từ hằng số của Exp1/Exp2 (không tự ý gọi live multi-LLM subagent runs để tránh tốn token ngoài ý muốn).
+- **Exp1** and **Exp2** measure source files and execute real tests directly.
+- **Exp3** is a mathematical model calibrated from Exp1/Exp2 constants (it does not launch live multi-LLM subagent calls).

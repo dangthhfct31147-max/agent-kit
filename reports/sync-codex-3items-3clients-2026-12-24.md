@@ -1,24 +1,24 @@
-# Đồng bộ 3 mục mới từ Codex sang Cursor & Antigravity (Win/WSL) — 24/12/2026
+# Syncing 3 New Codex Additions to Cursor & Antigravity (Win/WSL) — Dec 24, 2026
 
-## Phạm vi & 3 mục đã áp dụng
+## Scope & 3 Synced Items
 
-Xem từ đợt cập nhật của Codex (08:08–08:15 ngày 24/12/2026, tham khảo [codex-regression-2026-12-24.md](codex-regression-2026-12-24.md)):
+From the Codex update (08:08–08:15 on Dec 24, 2026; see [codex-regression-2026-12-24.md](codex-regression-2026-12-24.md)):
 
-1. **Quy tắc tự tạo ca hồi quy + đối chứng và thang bằng chứng `M1–M4`:** đưa vào lõi chung [AGENTS.md](../AGENTS.md) (`3,946 B`) và chi tiết tại [rules/evidence-and-reports.md](../rules/evidence-and-reports.md) + [rules/coding-and-python.md](../rules/coding-and-python.md).
-2. **Bộ 24 ca mẫu & trình chấm `tools/codex-regression/check.mjs`:** bổ sung đường dẫn/lệnh chạy cho cả Windows (`C:/...`) và WSL/Antigravity (`/mnt/c/...`).
-3. **`build-partner` hỗ trợ `.jsonl.zst`, hợp nhất chat ID, kiểm `readErrors` & lọc replay:** bổ sung con trỏ tường minh trong [rules/agent-environment.md](../rules/agent-environment.md) trỏ về đúng nguồn chung `.codex/skills/build-partner` (không nhân bản skill).
+1. **Auto-create regression + control tests and follow the `M1–M4` evidence ladder:** added to the shared core [AGENTS.md](../AGENTS.md) (`3,946 B`) and detailed in [rules/evidence-and-reports.md](../rules/evidence-and-reports.md) + [rules/coding-and-python.md](../rules/coding-and-python.md).
+2. **24-case catalog & `tools/codex-regression/check.mjs` scorer:** added commands for both Windows (`C:/...`) and WSL/Antigravity (`/mnt/c/...`).
+3. **`build-partner` support for `.jsonl.zst`, thread-ID merging, `readErrors` checks, and replay filtering:** added explicit pointer in [rules/agent-environment.md](../rules/agent-environment.md) targeting the single shared source `.codex/skills/build-partner` (no duplicate skill copy).
 
-**Bảo toàn nguyên trạng bản gốc của Codex:** `11/11` file bất biến trong `backups/2026-12-24-codex-regression-0808/after.json` (`codex-macros.md`, `tools/codex-regression/*`, `.codex/skills/build-partner/*`) giữ nguyên **100% SHA-256** (`mismatches: []`).
+**Immutable Codex originals preserved:** `11/11` immutable files in `backups/2026-12-24-codex-regression-0808/after.json` (`codex-macros.md`, `tools/codex-regression/*`, `.codex/skills/build-partner/*`) kept **100% identical SHA-256 hashes** (`mismatches: []`).
 
-## Mức bằng chứng thực đạt
+## Evidence Levels Achieved
 
-| Hạng mục | Mức | Bằng chứng |
+| Item | Level | Evidence |
 |---|---|---|
-| Đồng bộ nguồn & 3 client | **M2** | `sync-policy.mjs` (`changed: true`, `AGENTS.md = 3,946 B`); `sync-shared-guidance.mjs --check` (`sharedSkills: 43, current: true`); `cursor-policy-hook.mjs` JSON OK; `restore.mjs --check` (`8/8` file SHA-256 OK). |
-| Bộ test hồi quy & lõi chung (WSL Node v24) | **M2** | `node --test`: **118/118 PASS** (`97` tests Codex mới + `21` tests lõi chung). |
-| Định tuyến rule pointer từ `AGENTS.md` | **M2** | BM25 check **12/12 PASS** (gồm cả 2 truy vấn mới về `M1–M4 / check.mjs` và `build-partner .jsonl.zst`). |
-| Tự chấm bằng `tools/codex-regression/check.mjs` | **M2** | `reuse`, `docs`, `routing`: **PASS** (`level: 2, target: 2`); `--list` trả đúng **24 ca**. |
-| Lượt model thực tế trên Cursor Desktop / Codex Windows / Antigravity chat mới | **Chưa đạt M3** | Chưa mở chat mới trên cả 3 app sau khi ghi; `codex.cmd debug prompt-input` chưa chạy được trong WSL sandbox. |
+| Source & 3-client sync | **M2** | `sync-policy.mjs` (`changed: true`, `AGENTS.md = 3,946 B`); `sync-shared-guidance.mjs --check` (`sharedSkills: 43, current: true`); `cursor-policy-hook.mjs` JSON OK; `restore.mjs --check` (`8/8` files SHA-256 OK). |
+| Regression & shared-core tests (WSL Node v24) | **M2** | `node --test`: **118/118 PASS** (`97` new Codex tests + `21` shared-core tests). |
+| Rule-pointer routing from `AGENTS.md` | **M2** | BM25 check **12/12 PASS** (including both new queries for `M1–M4 / check.mjs` and `build-partner .jsonl.zst`). |
+| Self-check with `tools/codex-regression/check.mjs` | **M2** | `reuse`, `docs`, `routing`: **PASS** (`level: 2, target: 2`); `--list` returned all **24 cases**. |
+| Live model runs in fresh Cursor Desktop / Codex Windows / Antigravity chats | **Not yet M3** | No new chats opened across the 3 apps after writing; `codex.cmd debug prompt-input` could not run inside the WSL sandbox. |
 
 ## Rollback
 

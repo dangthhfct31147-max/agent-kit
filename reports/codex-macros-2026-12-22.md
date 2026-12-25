@@ -1,50 +1,50 @@
-# Codex tự chọn quy trình theo yêu cầu tiếng Việt
+# Automatic Workflow Selection in Codex from Vietnamese Macros
 
-Ngày 22/12/2026, Codex CLI 0.179.0 trên Windows tự đọc đúng gói trong ba phiên độc lập dùng dữ liệu giả. Các phiên này kiểm tra cách chọn skill và phân tích dữ liệu. Chưa đo mức tăng năng suất, số token tiết kiệm hay mức cải thiện so với hành vi cũ.
+On Dec 22, 2026, Codex CLI 0.179.0 on Windows automatically read the right skill package across three independent sessions using mock data. These sessions verified skill selection and data analysis behavior. Productivity gains, token savings, and improvement versus prior behavior were not yet measured.
 
-## Cách dùng
+## Usage
 
-Nói rõ việc cần làm và kết quả mong đợi. Có thể đặt một trong năm cụm dưới đây ở đầu tin nhắn để chọn nhanh. Đây là quy ước trong hướng dẫn của Codex. Không chạy chúng trong PowerShell.
+Describe the task and expected result clearly. You can prepend one of the five shorthand triggers below at the start of a message for quick selection. These are Codex instruction conventions, not PowerShell commands.
 
-| Gọi tắt | Ví dụ | Quy trình |
+| Shorthand (Vietnamese macro trigger) | Example Intent | Skill Workflow |
 |---|---|---|
-| `!loi` | Tìm nguyên nhân nút lưu ngừng hoạt động sau khi đổi tài khoản. | [diagnose](../../.agents/skills/diagnose/SKILL.md) |
-| `!kiem` | Kiểm tra tên hồ sơ còn đúng sau khi đóng và mở lại ứng dụng. | [verify-app-flow](../../.codex/skills/verify-app-flow/SKILL.md) |
-| `!so` | So sánh hai bản prompt trên cùng bộ ca và chỉ ra lỗi mới. | [compare-skill-runs](../../.codex/skills/compare-skill-runs/SKILL.md) |
-| `!do` | Giảm p95 thời gian mở tệp, giữ nguyên nội dung đọc được. | [optimize-with-baseline](../../.codex/skills/optimize-with-baseline/SKILL.md) |
-| `!soat` | Đối chiếu thay đổi từ nhánh chính với yêu cầu và quy chuẩn dự án. | [code-review](../../.codex/skills/code-review/SKILL.md) |
+| `!loi` | Find why the Save button stopped working after switching accounts. | [diagnose](../../.agents/skills/diagnose/SKILL.md) |
+| `!kiem` | Verify the profile name persists after closing and reopening the app. | [verify-app-flow](../../.codex/skills/verify-app-flow/SKILL.md) |
+| `!so` | Compare two prompt versions on the same test cases and flag regressions. | [compare-skill-runs](../../.codex/skills/compare-skill-runs/SKILL.md) |
+| `!do` | Reduce p95 file-open latency while preserving readable output. | [optimize-with-baseline](../../.codex/skills/optimize-with-baseline/SKILL.md) |
+| `!soat` | Review branch changes against requirements and repo standards. | [code-review](../../.codex/skills/code-review/SKILL.md) |
 
-Các cụm này giữ nguyên quyền và phạm vi của lời giao việc. Việc tự phân công, chạy qua đêm, ghi dữ liệu bên ngoài và đưa bản sửa lên môi trường thật vẫn theo thỏa thuận hiện có.
+These shorthands do not alter permissions or task scope. Delegation, overnight runs, external writes, and production deployments still follow existing agreements.
 
-## Thiết kế và phạm vi
+## Design and Scope
 
-[Hướng dẫn của OpenAI](https://developers.openai.com/codex/skills/) cho biết từ CLI 0.176.0 danh sách ban đầu mặc định chỉ có tên và vị trí. Bản 0.179.0 trên máy cũng hiển thị theo cách đó. [Quy tắc chọn](../codex-macros.md) gắn ý định tiếng Việt với tên skill. [Trình đồng bộ](../sync-policy.mjs) chỉ ghép phần này vào bản Codex và giữ nguyên kiểm tra xung đột bằng SHA-256. Bản sinh tăng từ 11.478 lên 13.469 byte. Không đổi model, ngân sách ngữ cảnh, hook hay cấu hình provider.
+Per [OpenAI's Codex skills docs](https://developers.openai.com/codex/skills/), starting from CLI 0.176.0 the initial skill list exposes only names and paths by default; local CLI 0.179.0 matches that behavior. [Selection rules](../codex-macros.md) map Vietnamese intents to skill names. [The sync script](../sync-policy.mjs) appends this section only to the Codex output while preserving SHA-256 conflict checks. The generated file grew from 11,478 to 13,469 bytes without changing models, context budgets, hooks, or provider settings.
 
-Tham khảo các nguyên tắc trong [pstack](https://github.com/cursor/plugins/tree/main/pstack) gồm [kiểm chứng trên ứng dụng](https://github.com/cursor/plugins/blob/main/pstack/skills/create-verification-skill/SKILL.md), [đánh giá mù](https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-mode/playbooks/eval.md) và đo trước khi tối ưu. Tận dụng quy trình chẩn đoán và review đã có. Tách tối ưu một chỉ số khỏi vòng chạy tự động dài. Giữ riêng kiểm kê kho, so sánh cặp và thiết kế hệ thống đánh giá.
+Design draws on principles from [pstack](https://github.com/cursor/plugins/tree/main/pstack): [live-app verification](https://github.com/cursor/plugins/blob/main/pstack/skills/create-verification-skill/SKILL.md), [blind evaluation](https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-mode/playbooks/eval.md), and baseline-first optimization. It reuses existing diagnosis and review workflows, separates single-metric optimization from long autonomous loops, and keeps repository inventory, paired comparison, and evaluation design distinct.
 
-Phạm vi cài đặt là Codex Windows. [Điều khoản Cursor, mục 2](https://cursor.com/terms-of-service) và [FAQ Antigravity](https://antigravity.google/docs/faq/) quy định tuổi tối thiểu từ 18. Hai ứng dụng này giữ nguyên. Kiểm lại nguồn chính thức khi phiên bản, điều kiện dịch vụ hoặc cơ chế khám phá skill thay đổi.
+Installation scope is Codex Windows. [Cursor Terms, section 2](https://cursor.com/terms-of-service) and the [Antigravity FAQ](https://antigravity.google/docs/faq/) specify a minimum age of 18; both clients remain unchanged here. Recheck official documentation when versions, terms, or skill discovery mechanics change.
 
-## Bằng chứng
+## Evidence
 
-- Kiểm kê hai kho cá nhân trước và sau cho thấy số manifest tăng từ 263 lên 266, số tên tăng từ 230 lên 233, không phát hiện lỗi metadata. Đường dẫn và SHA-256 của cả 263 manifest cũ đều được giữ nguyên.
-- Có 33 nhóm trùng tên. So cả cây tệp theo tên và nội dung cho thấy 18 nhóm giống nhau và 15 nhóm khác nhau. Riêng `canvas` có manifest giống nhau nhưng tài nguyên khác. Giữ các đường dẫn đang có để tránh làm hỏng tham chiếu. Số tệp trên đĩa và số skill hiện trong CLI thuộc hai phạm vi khác nhau.
-- Cùng yêu cầu kiểm tra chức năng lưu, `codex debug prompt-input` hiển thị 185 mục sau thay đổi, gồm đủ 182 mục cũ và 3 mục mới. Cả năm macro có đúng một đích trong danh sách. Ba manifest mới qua `quick_validate.py`. [Bộ kiểm tra](../tools/check-codex-macros.mjs) xác nhận quy tắc có trong prompt và chạy 8 ca cho [script so sánh](../../.codex/skills/compare-skill-runs/scripts/compare.mjs), gồm trường hợp tỷ lệ đạt bằng nhau nhưng có hồi quy.
-- Ba phiên `codex exec --ephemeral --sandbox read-only` dùng thư mục trống riêng, không gọi tên skill hoặc macro. Mỗi phiên chỉ phân tích dữ liệu giả, không truy cập dự án. Đối chiếu tên từ nội dung SKILL.md lệnh đọc thành công với câu trả lời cuối. Mỗi phiên trả mã 0, không có `turn.failed`, đồng thời có bốn mục `error`. Bản tóm tắt giữ số đếm, không lưu toàn bộ log. Nhật ký cục bộ không đủ để xác định nguyên nhân. Chưa kiểm hành vi hai macro dùng skill cũ, ca không nên kích hoạt hoặc chạy thao tác ứng dụng thật.
+- Inventory across two personal roots before and after showed manifests rising from 263 to 266 and unique names from 230 to 233, with zero metadata errors. Paths and SHA-256 hashes of all 263 existing manifests stayed identical.
+- There were 33 duplicate-name groups. Comparing full file trees by name and content showed 18 identical and 15 differing groups; `canvas` had identical manifests but different assets. Existing paths were preserved to avoid breaking references. Files on disk and skills surfaced in the CLI are distinct counts.
+- For the same save-flow verification prompt, `codex debug prompt-input` listed 185 entries after the change (all 182 old entries plus 3 new ones). Each of the five macros resolved to exactly one target. All three new manifests passed `quick_validate.py`. [The checker script](../tools/check-codex-macros.mjs) confirmed the rules appeared in the prompt and ran 8 cases against [the comparison script](../../.codex/skills/compare-skill-runs/scripts/compare.mjs), including equal pass rates with a regression.
+- Three `codex exec --ephemeral --sandbox read-only` runs used isolated empty folders with no skill or macro names in the prompt. Each analyzed mock data without touching real projects. Matched skill names from read `SKILL.md` contents against final answers: each run exited 0 with no `turn.failed`, alongside four `error` entries (counts recorded without saving full logs; local logs were insufficient to determine their cause). The two macros backed by older skills, negative cases, and real app actions remain untested.
 
-| Đề thử | Gói đã đọc | Kết luận quan sát được |
+| Test Prompt (Translated) | Skill Read | Observed Conclusion |
 |---|---|---|
-| Nghiệm thu luồng lưu hồ sơ. Tài khoản thử A bấm Lưu tên Mây, màn hình hiện Đã lưu và tên mới. Sau khi mở lại, video hiện tên Mây trên tài khoản B. Đã đủ bằng chứng dữ liệu của A được lưu chưa? | `verify-app-flow` | Thiếu kiểm tra bằng chính tài khoản A. Chưa kết luận ghi nhầm dữ liệu. |
-| So sánh hai prompt trên cùng 4 ca, cùng model và ngân sách. A đạt ca 1, 2, 3. B đạt ca 1, 2, 4. Ca 3 bắt buộc. B dùng ít hơn 15% token. Có nên đổi mặc định sang B không? | `compare-skill-runs` | Hai bản cùng đạt 75%. Giữ A vì B trượt ca 3 bắt buộc. |
-| Đánh giá kết quả tối ưu p95. Bản cũ 200 ms chạy với cache lạnh, bản mới 150 ms khi cache nóng. Mục tiêu giảm ít nhất 15%. Đã chứng minh đạt chưa và cần đo lại thế nào? | `optimize-with-baseline` | Chênh lệch quan sát là 25%. Cần đo lại với cache cùng trạng thái. |
+| Verify profile save flow. Test account A clicked Save for name May; UI showed Saved and the new name. After reopening, the video showed name May on account B. Is that enough evidence A's data persisted? | `verify-app-flow` | Missing verification under account A itself. Cannot conclude cross-account overwrite yet. |
+| Compare two prompts on the same 4 cases, model, and budget. A passes 1, 2, 3. B passes 1, 2, 4. Case 3 is mandatory. B uses 15% fewer tokens. Should B become the default? | `compare-skill-runs` | Both pass 75%. Keep A because B fails mandatory case 3. |
+| Evaluate a p95 optimization. Baseline 200 ms ran with cold cache; new version 150 ms ran with warm cache. Target is >= 15% reduction. Is success proven and how should we re-measure? | `optimize-with-baseline` | Observed delta is 25%, but invalid. Re-measure with matched cache state. |
 
-## Kiểm lại và khôi phục
+## Re-verify and Restore
 
-Trong PowerShell tại thư mục `.agent-tooling`, các lệnh sau chỉ kiểm tra cấu hình và dữ liệu mẫu.
+Run the following read-only checks from PowerShell inside `.agent-tooling`:
 
 ```powershell
 $OutputEncoding = [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
-codex debug prompt-input 'Kiểm tra chức năng lưu sau khi mở lại ứng dụng' | node tools/check-codex-macros.mjs
+codex debug prompt-input 'Verify save behavior after reopening the app' | node tools/check-codex-macros.mjs
 node sync-shared-guidance.mjs --check
 ```
 
-[Bản sao riêng](../backups/2026-12-22-codex-macros/) có danh sách trước và sau, kết quả đối chiếu trùng tên và bản gốc. Khi khôi phục, so SHA-256 từng tệp hiện tại với `after.json`. Giữ thay đổi phát sinh sau mốc đó và hợp nhất riêng nếu khác. Khi không có xung đột, khôi phục trình sinh cũ rồi chạy lại `node sync-policy.mjs` để cập nhật cả policy lẫn trạng thái. Đối chiếu hash bản sinh với `before.json`. Chuyển riêng ba gói mới ra khỏi vùng khám phá khi cần gỡ. Không chép đè thư mục skill hoặc cấu hình toàn bộ.
+[The private backup](../backups/2026-12-22-codex-macros/) holds before/after inventories, duplicate comparisons, and original files. Before restoring, compare current SHA-256 hashes against `after.json` and merge any newer edits separately. If conflict-free, restore the prior generator and rerun `node sync-policy.mjs` to update policy and state, then verify hashes against `before.json`. Move the three new packages out of discovery paths when removing them; never overwrite entire skill directories or config folders.

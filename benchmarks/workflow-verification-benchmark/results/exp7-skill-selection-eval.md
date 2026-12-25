@@ -1,30 +1,30 @@
-# Nghiệm thu Canonical Skill Owners + `AGENTS.md` lõi mỏng + On-Demand `rules/<task>.md` (`exp7`)
+# Canonical Skill Owners + Thin `AGENTS.md` + On-Demand `rules/<task>.md` Acceptance (`exp7`)
 
-- Thời gian chạy: `2026-12-24T01:26:22.780Z`
-- Phương pháp: so sánh trực tiếp snapshot **TRƯỚC** (đọc từ backup `2026-12-24-canonical-skills-thin-rules`) và **SAU** (đọc từ hệ thống thật đang chạy) trên **40 câu prompt thực chiến** + **10 kịch bản rule pointer**.
+- Run timestamp: `2026-12-24T01:26:22.780Z`
+- Method: direct comparison between the **BEFORE** snapshot (backup `2026-12-24-canonical-skills-thin-rules`) and **AFTER** (live system) across **40 real-world prompts** + **10 rule-pointer scenarios**.
 
-## 1. Mức giảm Context Load đo thực tế
-| Thành phần | Trước | Sau | Giảm |
+## 1. Measured Context Load Reduction
+| Component | Before | After | Reduction |
 |---|---:|---:|---:|
-| `AGENTS.md` (luôn nạp mọi lượt) | 10342 B (~4478 tok) | **3507 B (~1562 tok)** | **-66.1%** |
-| `workflows.md` | 22799 B | **1209 B** | **-94.7%** |
-| Shared skill pool | 47 skills | **43 skills** (WSL: **42**, 0 trùng plugin) | **-4 skills** |
-| Tổng `description` metadata | 13685 B (~4783 tok) | **10171 B (~3705 tok)** | **-25.7%** |
+| `AGENTS.md` (always loaded every turn) | 10,342 B (~4,478 tok) | **3,507 B (~1,562 tok)** | **-66.1%** |
+| `workflows.md` | 22,799 B | **1,209 B** | **-94.7%** |
+| Shared skill pool | 47 skills | **43 skills** (WSL: **42**, 0 plugin duplicates) | **-4 skills** |
+| Total `description` metadata | 13,685 B (~4,783 tok) | **10,171 B (~3,705 tok)** | **-25.7%** |
 
-## 2. Khả năng chọn skill của agent (40 prompt: A=merged, B=shortened, C=traps, D=core)
-| Chỉ số | Trước (47 skills) | Sau (43 canonical skills) | Thay đổi |
+## 2. Agent Skill Selection (40 prompts: A=merged, B=shortened, C=traps, D=core)
+| Metric | Before (47 skills) | After (43 canonical skills) | Change |
 |---|---:|---:|---|
 | Top-1 Accuracy | 40/40 (100%) | **40/40 (100%)** | +0 |
 | Top-3 Recall | 40/40 (100%) | **40/40 (100%)** | +0 |
-| Collision (top2 ≥ 0.75·top1) | 0/40 (0%) | **0/40 (0%)** | +0 |
+| Collision (top2 >= 0.75 * top1) | 0/40 (0%) | **0/40 (0%)** | +0 |
 | False-positive traps (Top-1/Top-2) | 1/8 | **1/8** | +0 |
 
-### Ca chưa đạt Top-1 ở bản SAU (0)
-- Không có ca nào trượt Top-1.
+### Top-1 Misses in AFTER (0)
+- No Top-1 misses.
 
-### Cặp sát nút (collision margin ≥ 0.75) ở bản SAU (0)
-- Không có cặp sát nút.
+### Near-Collision Pairs (margin >= 0.75) in AFTER (0)
+- No near-collision pairs.
 
-## 3. Khả năng định tuyến `rules/<task>.md` từ `AGENTS.md` lõi mỏng
-- Độ chính xác trỏ đúng file rule: **10/10 (100%)**
-- Kích thước trung bình 1 file `rules/<task>.md`: **4035 B** (thay vì đọc `workflows.md` 22799 B).
+## 3. Routing Accuracy for `rules/<task>.md` from Thin `AGENTS.md`
+- Correct rule-file routing: **10/10 (100%)**
+- Average `rules/<task>.md` size: **4,035 B** (instead of reading `workflows.md` at 22,799 B).
