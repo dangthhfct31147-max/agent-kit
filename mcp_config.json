@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "live-inbox-ui": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/extensions/live-inbox/mcp-server.mjs"
+      ]
+    }
+  }
+}

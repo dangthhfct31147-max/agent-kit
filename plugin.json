@@ -1,0 +1,19 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "live-inbox",
+  "displayName": "Live Inbox",
+  "version": "1.0.0",
+  "description": "Send mid-turn [APPEND] or [PIVOT] updates into active agent runs via hooks and an interactive Side Pane MCP App.",
+  "author": {
+    "name": "Tran Huu Hai Dang",
+    "url": "https://github.com/dangthhfct31147-max/agent-kit"
+  },
+  "homepage": "https://github.com/dangthhfct31147-max/agent-kit/tree/antigravity-live-inbox",
+  "repository": "https://github.com/dangthhfct31147-max/agent-kit",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Open the Live Inbox side pane to send a mid-turn update",
+    "List active sessions with steer.mjs --list",
+    "Explain how [PIVOT] redirection works mid-turn"
+  ]
+}

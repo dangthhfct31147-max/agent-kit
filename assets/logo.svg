@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Agent Kit icon">
+  <defs>
+    <linearGradient id="ak-shield" x1="32" y1="28" x2="224" y2="228" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#14B8A6"/>
+      <stop offset="55%" stop-color="#0F766E"/>
+      <stop offset="100%" stop-color="#115E59"/>
+    </linearGradient>
+    <linearGradient id="ak-rim" x1="32" y1="28" x2="224" y2="228" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#99F6E4"/>
+      <stop offset="100%" stop-color="#042F2E"/>
+    </linearGradient>
+  </defs>
+  <path
+    d="M116 31.5a24 24 0 0 1 24 0l64 36.95a24 24 0 0 1 12 20.78v73.9a24 24 0 0 1-12 20.78l-64 36.95a24 24 0 0 1-24 0l-64-36.95a24 24 0 0 1-12-20.78v-73.9a24 24 0 0 1 12-20.78Z"
+    fill="url(#ak-shield)"
+    stroke="url(#ak-rim)"
+    stroke-width="6"
+    stroke-linejoin="round"
+  />
+  <!-- Inbox tray accent + routing nodes -->
+  <path
+    d="M78 134h28l10 16h24l10-16h28v32a12 12 0 0 1-12 12H90a12 12 0 0 1-12-12Z"
+    fill="#CCFBF1"
+    stroke="#042F2E"
+    stroke-width="3.5"
+    stroke-linejoin="round"
+  />
+  <g fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M88 94L128 72L168 94"/>
+    <path d="M128 72V124"/>
+  </g>
+  <circle cx="128" cy="72" r="13" fill="#FFFFFF" stroke="#042F2E" stroke-width="3.5"/>
+  <circle cx="88" cy="94" r="11" fill="#FFFFFF" stroke="#042F2E" stroke-width="3.5"/>
+  <circle cx="168" cy="94" r="11" fill="#FFFFFF" stroke="#042F2E" stroke-width="3.5"/>
+</svg>

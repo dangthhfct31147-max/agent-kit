@@ -1,0 +1,18 @@
+{
+  "live-inbox": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "node ./extensions/live-inbox/hook.mjs antigravity PreInvocation",
+        "timeout": 10
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node ./extensions/live-inbox/hook.mjs antigravity Stop",
+        "timeout": 10
+      }
+    ]
+  }
+}
